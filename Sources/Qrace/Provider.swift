@@ -10,6 +10,8 @@
 // copyright notice, and modified files need to carry a notice indicating
 // that they have been altered from the originals.
 
+import Foundation
+
 private let firstPause = Duration.milliseconds(100)
 private let longestPause = Duration.seconds(2)
 /// The turns of the calls that ask a server, which wait for no simulation.
@@ -103,20 +105,20 @@ public struct Provider: @unchecked Sendable {
     // Several tasks may use it at once, as the library never changes it.
     private let handle: QraceLayer.Provider
 
-    /// Makes a provider of the server at an address: on the internet, on a network or on this computer. Nothing is
+    /// Makes a provider of the cloud at an address: on the internet, on a network or on this computer. Nothing is
     /// sent yet.
     ///
     /// - Parameters:
-    ///   - url: Where the server is.
-    ///   - token: The app token of an account on it, left out for a server without accounts.
-    public init(url: String, token: String? = nil) throws {
+    ///   - url: Where the cloud is.
+    ///   - token: One that its page Tokens gave.
+    public init(url: String, token: String) throws {
         handle = try QraceLayer.providerNew(url: url, token: token)
     }
 
-    /// Makes a provider of a backend itself, with no frontend in between. Nothing is sent yet.
+    /// Makes a provider of a runner itself, with no cloud in between. Nothing is sent yet.
     ///
     /// - Parameters:
-    ///   - url: Where the backend is.
+    ///   - url: Where the runner is.
     ///   - client: The name that its admin registered this program's public key under.
     ///   - keyFile: The path of the PEM file of its private key, which signs each request and is never sent.
     public init(url: String, client: String, keyFile: String) throws {
@@ -127,7 +129,7 @@ public struct Provider: @unchecked Sendable {
         self.handle = handle
     }
 
-    /// Gives the same backend for one of the client's own users, whose jobs no other user sees.
+    /// Gives the same runner for one of the client's own users, whose jobs no other user sees.
     public func forUser(_ user: String) throws -> Provider {
         Provider(handle: try QraceLayer.providerGetForUser(provider: handle, user: user))
     }
@@ -155,6 +157,35 @@ public struct Provider: @unchecked Sendable {
             try Job(try QraceLayer.providerGetJob(provider: handle, jobId: jobId))
         }
     }
+
+    /// Asks the cloud for the projects of the token's user, by name. The token must be for no project.
+    public func projects() async throws -> [Project] {
+        try await Background.run(taking: serverTurns) {
+            try Project.readAll(try QraceLayer.providerGetProjects(provider: handle))
+        }
+    }
+
+    /// Asks the cloud for what the token's user asked for, the newest first, with the answers. The token must be for
+    /// no project.
+    public func requests() async throws -> [Request] {
+        try await Background.run(taking: serverTurns) {
+            try Request.readAll(try QraceLayer.providerGetRequests(provider: handle))
+        }
+    }
+
+    /// Asks the administrators of the cloud for more time for a project, and gives the id of the request. Their answer
+    /// is in ``requests()``, once they have decided. The token must be for no project.
+    ///
+    /// - Parameters:
+    ///   - projectId: The id of one of the ``projects()``.
+    ///   - qpuSeconds: How many seconds more.
+    ///   - reason: Why, for the administrators to read.
+    public func createTimeRequest(projectId: String, qpuSeconds: Double, reason: String) async throws -> String {
+        try await Background.run(taking: serverTurns) {
+            try QraceLayer.providerCreateTimeRequest(
+                provider: handle, projectId: projectId, qpuSeconds: qpuSeconds, reason: reason) ?? ""
+        }
+    }
 }
 
 /// How circuits are run on a backend.
@@ -166,11 +197,19 @@ public struct RunOptions: Hashable, Sendable {
     /// Whether each shot is sent or their mean. Points come of each shot if it is `nil`. The signal comes as the mean
     /// only, and bits of each shot only.
     public var measReturn: MeasReturnType?
+    /// The id of the project whose time the job takes. A token that is for a project says it already.
+    public var projectId: String?
 
-    public init(shots: Int = 1024, measLevel: MeasLevel = .classified, measReturn: MeasReturnType? = nil) {
+    public init(
+        shots: Int = 1024,
+        measLevel: MeasLevel = .classified,
+        measReturn: MeasReturnType? = nil,
+        projectId: String? = nil
+    ) {
         self.shots = shots
         self.measLevel = measLevel
         self.measReturn = measReturn
+        self.projectId = projectId
     }
 
     /// Copies the options into the library.
@@ -181,6 +220,9 @@ public struct RunOptions: Hashable, Sendable {
         try QraceLayer.runOptionsSetMeasLevel(options: handle, measLevel: measLevel.native)
         if let measReturn {
             try QraceLayer.runOptionsSetMeasReturn(options: handle, measReturn: measReturn.native)
+        }
+        if let projectId {
+            try QraceLayer.runOptionsSetProjectId(options: handle, projectId: projectId)
         }
         return handle
     }
@@ -239,6 +281,56 @@ public struct Backend: @unchecked Sendable {
             }
             let options = try options.makeHandle()
             return try Job(try QraceLayer.backendRun(backend: handle, circuits: copies, options: options))
+        }
+    }
+
+    /// Asks the cloud what the backend allows in a booking.
+    public func bookingRules() async throws -> BookingRules {
+        try await Background.run(taking: serverTurns) {
+            BookingRules(try QraceLayer.backendGetBookingRules(backend: handle))
+        }
+    }
+
+    /// Asks the cloud for the bookings of the backend that have not ended, by when they start.
+    public func bookings() async throws -> [Booking] {
+        try await Background.run(taking: serverTurns) {
+            try Booking.readAll(try QraceLayer.backendGetBookings(backend: handle))
+        }
+    }
+
+    /// Asks the cloud for those of the ``bookings()`` that are the token's user's own.
+    public func myBookings() async throws -> [Booking] {
+        try await Background.run(taking: serverTurns) {
+            try Booking.readAll(try QraceLayer.backendGetMyBookings(backend: handle))
+        }
+    }
+
+    /// Books the backend, and gives the id of the booking. Meanwhile it runs only the jobs of the token's user. The
+    /// token must be for no project.
+    public func createBooking(startsAt: Date, endsAt: Date) async throws -> String {
+        try await Background.run(taking: serverTurns) {
+            try QraceLayer.backendCreateBooking(
+                backend: handle, startsAt: startsAt.timeIntervalSince1970, endsAt: endsAt.timeIntervalSince1970) ?? ""
+        }
+    }
+
+    /// Moves a booking that has not started to other times. One that cannot be moved there stays as it is. The token
+    /// must be for no project.
+    public func changeBooking(_ bookingId: String, startsAt: Date, endsAt: Date) async throws {
+        try await Background.run(taking: serverTurns) {
+            try QraceLayer.backendChangeBooking(
+                backend: handle,
+                bookingId: bookingId,
+                startsAt: startsAt.timeIntervalSince1970,
+                endsAt: endsAt.timeIntervalSince1970
+            )
+        }
+    }
+
+    /// Cancels a booking that has not started. The token must be for no project.
+    public func cancelBooking(_ bookingId: String) async throws {
+        try await Background.run(taking: serverTurns) {
+            try QraceLayer.backendCancelBooking(backend: handle, bookingId: bookingId)
         }
     }
 }

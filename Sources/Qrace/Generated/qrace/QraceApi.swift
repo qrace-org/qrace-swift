@@ -16,7 +16,7 @@ import CQrace
 
 extension QraceLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.0-rc.5"
+    static let version = "2027.1.0-rc.6"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -53,6 +53,64 @@ extension QraceLayer {
         return QuantumCircuit(circuitNative)
     }
 
+    /// Cancels a booking of the backend that has not started.
+    static func backendCancelBooking(backend: Backend?, bookingId: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        let bookingIdNative = try arena.copyText(bookingId)
+        try check(qrace_backend_cancel_booking(backendNative, bookingIdNative))
+    }
+
+    /// Moves a booking of the backend that has not started to other times, in seconds since 1970, in
+    /// UTC. One that cannot be moved there stays as it is.
+    static func backendChangeBooking(backend: Backend?, bookingId: String?, startsAt: Double, endsAt: Double) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        let bookingIdNative = try arena.copyText(bookingId)
+        let startsAtNative = startsAt
+        let endsAtNative = endsAt
+        try check(qrace_backend_change_booking(backendNative, bookingIdNative, startsAtNative, endsAtNative))
+    }
+
+    /// Books the backend from `starts_at` to `ends_at`, in seconds since 1970, in UTC. Meanwhile it runs
+    /// only the jobs of the token's user. The token must be for no project.
+    ///
+    /// On success `*booking_id` is the id of the booking, text to free with `qrace_free_string`; on
+    /// failure it is null.
+    static func backendCreateBooking(backend: Backend?, startsAt: Double, endsAt: Double) throws -> String? {
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        let startsAtNative = startsAt
+        let endsAtNative = endsAt
+        var bookingIdNative: UnsafeMutablePointer<CChar>?
+        try check(qrace_backend_create_booking(backendNative, startsAtNative, endsAtNative, &bookingIdNative))
+        return takeText(bookingIdNative)
+    }
+
+    /// Asks the cloud what the backend allows in a booking, and writes it to `*rules`.
+    static func backendGetBookingRules(backend: Backend?) throws -> BookingRules {
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        var rulesNative = CQrace.QraceBookingRules()
+        try check(qrace_backend_get_booking_rules(backendNative, &rulesNative))
+        return BookingRules.read(rulesNative)
+    }
+
+    /// Asks the cloud for the bookings of the backend that have not ended, by when they start.
+    ///
+    /// On success `*bookings` is a handle to free with `qrace_bookings_free`; on failure it is null.
+    static func backendGetBookings(backend: Backend?) throws -> Bookings {
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        var bookingsNative: OpaquePointer?
+        try check(qrace_backend_get_bookings(backendNative, &bookingsNative))
+        return Bookings(bookingsNative)
+    }
+
     /// Writes to `*info` what the server said of the backend when it was asked for it.
     static func backendGetInfo(backend: Backend?) throws -> BackendInfo {
         defer { withExtendedLifetime(backend) {} }
@@ -60,6 +118,18 @@ extension QraceLayer {
         var infoNative = CQrace.QraceBackendInfo()
         try check(qrace_backend_get_info(backendNative, &infoNative))
         return BackendInfo.read(infoNative)
+    }
+
+    /// Asks the cloud for those bookings of the backend that are the token's user's own and have not
+    /// ended, by when they start.
+    ///
+    /// On success `*bookings` is a handle to free with `qrace_bookings_free`; on failure it is null.
+    static func backendGetMyBookings(backend: Backend?) throws -> Bookings {
+        defer { withExtendedLifetime(backend) {} }
+        let backendNative = backend?.pointer
+        var bookingsNative: OpaquePointer?
+        try check(qrace_backend_get_my_bookings(backendNative, &bookingsNative))
+        return Bookings(bookingsNative)
     }
 
     /// Asks the server for the gates of the backend and the qubits it couples, as its latest
@@ -111,6 +181,25 @@ extension QraceLayer {
         let backendsNative = backends?.pointer
         var countNative = Int()
         try check(qrace_backends_get_count(backendsNative, &countNative))
+        return countNative
+    }
+
+    /// Writes to `*booking` the booking at `index`, from 0.
+    static func bookingsGetBooking(bookings: Bookings?, index: Int) throws -> Booking {
+        defer { withExtendedLifetime(bookings) {} }
+        let bookingsNative = bookings?.pointer
+        let indexNative = index
+        var bookingNative = CQrace.QraceBooking()
+        try check(qrace_bookings_get_booking(bookingsNative, indexNative, &bookingNative))
+        return Booking.read(bookingNative)
+    }
+
+    /// Writes to `*count` how many bookings there are.
+    static func bookingsGetCount(bookings: Bookings?) throws -> Int {
+        defer { withExtendedLifetime(bookings) {} }
+        let bookingsNative = bookings?.pointer
+        var countNative = Int()
+        try check(qrace_bookings_get_count(bookingsNative, &countNative))
         return countNative
     }
 
@@ -443,7 +532,7 @@ extension QraceLayer {
         return Statevector(statevectorNative)
     }
 
-    /// The version of the library that is loaded, as `2027.1.0-rc.5`. It may be another than the one a
+    /// The version of the library that is loaded, as `2027.1.0-rc.6`. It may be another than the one a
     /// program was compiled with.
     ///
     /// On success `*version` is text to free with `qrace_free_string`; on failure it is null.
@@ -1083,6 +1172,49 @@ extension QraceLayer {
         return QuantumCircuit(circuitNative)
     }
 
+    /// Writes to `*count` how many projects there are.
+    static func projectsGetCount(projects: Projects?) throws -> Int {
+        defer { withExtendedLifetime(projects) {} }
+        let projectsNative = projects?.pointer
+        var countNative = Int()
+        try check(qrace_projects_get_count(projectsNative, &countNative))
+        return countNative
+    }
+
+    /// Writes to `*project` the project at `index`, from 0.
+    static func projectsGetProject(projects: Projects?, index: Int) throws -> Project {
+        defer { withExtendedLifetime(projects) {} }
+        let projectsNative = projects?.pointer
+        let indexNative = index
+        var projectNative = CQrace.QraceProject()
+        try check(qrace_projects_get_project(projectsNative, indexNative, &projectNative))
+        return Project.read(projectNative)
+    }
+
+    /// Asks the administrators of the cloud for `qpu_seconds` more for a project, for a reason that they
+    /// read. Their answer is in `qrace_provider_get_requests`, once they have decided. The token must be
+    /// for no project.
+    ///
+    /// On success `*request_id` is the id of the request, text to free with `qrace_free_string`; on
+    /// failure it is null.
+    static func providerCreateTimeRequest(
+        provider: Provider?,
+        projectId: String?,
+        qpuSeconds: Double,
+        reason: String?
+    ) throws -> String? {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(provider) {} }
+        let providerNative = provider?.pointer
+        let projectIdNative = try arena.copyText(projectId)
+        let qpuSecondsNative = qpuSeconds
+        let reasonNative = try arena.copyText(reason)
+        var requestIdNative: UnsafeMutablePointer<CChar>?
+        try check(qrace_provider_create_time_request(providerNative, projectIdNative, qpuSecondsNative, reasonNative, &requestIdNative))
+        return takeText(requestIdNative)
+    }
+
     /// Asks the server for the quantum computer of a name.
     ///
     /// On success `*backend` is a handle to free with `qrace_backend_free`; on failure it is null.
@@ -1108,8 +1240,8 @@ extension QraceLayer {
         return Backends(backendsNative)
     }
 
-    /// Gives the same backend as a provider for one of the client's own users: the jobs that it sends and
-    /// finds are that user's alone. It is for a program that sends jobs for others, as a frontend does.
+    /// Gives the same runner as a provider for one of the client's own users: the jobs that it sends and
+    /// finds are that user's alone. It is for a program that sends jobs for others, as a server does.
     /// `provider` must have been made with a key.
     ///
     /// On success `*user_provider` is a handle to free with `qrace_provider_free`; on failure it is null.
@@ -1125,7 +1257,7 @@ extension QraceLayer {
     }
 
     /// Asks the server for a job that was sent before, by its id, from this program or another. The
-    /// bits of its counts are in one register, unless the server has kept the circuits.
+    /// bits of its counts are in one register, as the server does not know the names of others.
     ///
     /// On success `*job` is a handle to free with `qrace_job_free`; on failure it is null.
     static func providerGetJob(provider: Provider?, jobId: String?) throws -> Job {
@@ -1139,9 +1271,31 @@ extension QraceLayer {
         return Job(jobNative)
     }
 
-    /// Makes a provider of the server at `url`, such as `https://api.example.com` or
-    /// `http://localhost:8002`. `token` is the app token of an account on it, or null for a server
-    /// that asks for none. Nothing is sent yet.
+    /// Asks the cloud for the projects of the token's user, by name. The token must be for no project.
+    ///
+    /// On success `*projects` is a handle to free with `qrace_projects_free`; on failure it is null.
+    static func providerGetProjects(provider: Provider?) throws -> Projects {
+        defer { withExtendedLifetime(provider) {} }
+        let providerNative = provider?.pointer
+        var projectsNative: OpaquePointer?
+        try check(qrace_provider_get_projects(providerNative, &projectsNative))
+        return Projects(projectsNative)
+    }
+
+    /// Asks the cloud for what the token's user asked for, the newest first, with the answers. The token
+    /// must be for no project.
+    ///
+    /// On success `*requests` is a handle to free with `qrace_requests_free`; on failure it is null.
+    static func providerGetRequests(provider: Provider?) throws -> Requests {
+        defer { withExtendedLifetime(provider) {} }
+        let providerNative = provider?.pointer
+        var requestsNative: OpaquePointer?
+        try check(qrace_provider_get_requests(providerNative, &requestsNative))
+        return Requests(requestsNative)
+    }
+
+    /// Makes a provider of the cloud at `url`, such as `https://cloud.example.com/api/v1`. `token` is one
+    /// that its page Tokens gave. Nothing is sent yet.
     ///
     /// On success `*provider` is a handle to free with `qrace_provider_free`; on failure it is null.
     static func providerNew(url: String?, token: String?) throws -> Provider {
@@ -1154,8 +1308,8 @@ extension QraceLayer {
         return Provider(providerNative)
     }
 
-    /// Makes a provider of the backend at `url`, such as `http://192.168.1.20:8010`, with no frontend
-    /// in between. The admin of the backend must have registered the public key of `client`; `key_file`
+    /// Makes a provider of the runner at `url`, such as `http://192.168.1.20:8010`, with no cloud in
+    /// between. The admin of the runner must have registered the public key of `client`; `key_file`
     /// is the path of the PEM file of its private key: RSA, of 3072 to 4096 bits, without a password,
     /// that not every user of this computer can read. The key signs each request and is never sent.
     /// Nothing is sent yet.
@@ -1629,6 +1783,25 @@ extension QraceLayer {
         return QuantumCircuit(circuitNative)
     }
 
+    /// Writes to `*count` how many requests there are.
+    static func requestsGetCount(requests: Requests?) throws -> Int {
+        defer { withExtendedLifetime(requests) {} }
+        let requestsNative = requests?.pointer
+        var countNative = Int()
+        try check(qrace_requests_get_count(requestsNative, &countNative))
+        return countNative
+    }
+
+    /// Writes to `*request` the request at `index`, from 0.
+    static func requestsGetRequest(requests: Requests?, index: Int) throws -> Request {
+        defer { withExtendedLifetime(requests) {} }
+        let requestsNative = requests?.pointer
+        let indexNative = index
+        var requestNative = CQrace.QraceRequest()
+        try check(qrace_requests_get_request(requestsNative, indexNative, &requestNative))
+        return Request.read(requestNative)
+    }
+
     /// Makes the options of a job: 1024 shots, of which the bits are sent.
     ///
     /// On success `*options` is a handle to free with `qrace_run_options_free`; on failure it is null.
@@ -1655,6 +1828,17 @@ extension QraceLayer {
         let optionsNative = options?.pointer
         let measReturnNative = measReturn.native
         try check(qrace_run_options_set_meas_return(optionsNative, measReturnNative))
+    }
+
+    /// Sets the project whose time the job takes, by its id. A token that is for a project says it already,
+    /// and a runner has no projects.
+    static func runOptionsSetProjectId(options: RunOptions?, projectId: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let projectIdNative = try arena.copyText(projectId)
+        try check(qrace_run_options_set_project_id(optionsNative, projectIdNative))
     }
 
     /// Sets how many times each circuit is run.

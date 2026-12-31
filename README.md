@@ -1,18 +1,17 @@
 # qrace for Swift
 
-Quantum circuits, the control of a quantum computer's instruments, its calibration, and a cloud to share it, in Swift.
+Quantum circuits, the control of a quantum computer's instruments, and its calibration, in Swift.
 
 | Product | For |
 | --- | --- |
 | `Qrace` | [Circuits](https://qrace-org.github.io/qrace/latest/sdk/reference/swift.html): built, drawn, simulated and fitted to a device |
 | `QraceControl` | [Pulses](https://qrace-org.github.io/qrace/latest/control/reference/swift.html): programs on Qblox instruments, or on a simulated chip |
 | `QraceTuner` | [Calibration](https://qrace-org.github.io/qrace/latest/tuner/reference/swift.html) of qubits, readout and couplers |
-| `QraceCloud` | [A cloud](https://qrace-org.github.io/qrace/latest/cloud/languages.html): its devices, bookings, projects and jobs |
 
 Add the package to your `Package.swift`, and the products that you use to your target:
 
 ```swift
-.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.0-rc.5")
+.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.0-rc.6")
 ```
 
 ```swift

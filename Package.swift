@@ -13,7 +13,7 @@
 
 import PackageDescription
 
-let version = "2027.1.0-rc.5"
+let version = "2027.1.0-rc.6"
 
 /// Names the C library of a part, which is a file of qrace's release on GitHub.
 func takeLibrary(_ name: String, checksum: String) -> Target {
@@ -23,7 +23,6 @@ func takeLibrary(_ name: String, checksum: String) -> Target {
 
 // What the C libraries take from the system.
 let security = LinkerSetting.linkedFramework("Security", .when(platforms: [.macOS]))
-let systemConfiguration = LinkerSetting.linkedFramework("SystemConfiguration", .when(platforms: [.macOS]))
 let linux = ["dl", "m", "pthread"].map { LinkerSetting.linkedLibrary($0, .when(platforms: [.linux])) }
 
 let package = Package(
@@ -31,22 +30,15 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "Qrace", targets: ["Qrace"]),
-        .library(name: "QraceCloud", targets: ["QraceCloud"]),
         .library(name: "QraceControl", targets: ["QraceControl"]),
         .library(name: "QraceTuner", targets: ["QraceTuner"]),
     ],
     targets: [
-        takeLibrary("CQrace", checksum: "88a9e9ca204f71348fbdd6f424782a853ec7d2d136115ced4343e1620abf2a2b"),
-        takeLibrary("CQraceCloud", checksum: "055eb9b0ec863996c0167b6c783f1539558f95a2cd77fe41fb5187e447be529d"),
-        takeLibrary("CQraceControl", checksum: "8f36469816b3ad36f210090a39557df8dad9f065e91beffa9d6a6307d9aa0583"),
-        takeLibrary("CQraceTuner", checksum: "fb875e219718d5b0477838980fb30ba83bd32da800d4b6c05c748303da230a33"),
-        takeLibrary("CQraceTwin", checksum: "397169a157a0cfc1a5ea2a07a090f1ba1c3d1d745dbf9bb1578ff18bcc7458df"),
+        takeLibrary("CQrace", checksum: "22ebeb6bbb42bd81b0e942b7f1dd1194a9e8b62ec978d47642a6c74f542ee4f2"),
+        takeLibrary("CQraceControl", checksum: "0c367bf4923fa8f3fb2292188e9e7b9735b40d2ae9332ccee231c38f196e4ee4"),
+        takeLibrary("CQraceTuner", checksum: "0fa0030ce85f982d5ba7ce4e626bf019301a3afbc8b697d663ffe687dc1bedd6"),
+        takeLibrary("CQraceTwin", checksum: "9da3962c1e45f148380c8c0712af9faddc545f3ffbabf3cc3e4421ff04c9038b"),
         .target(name: "Qrace", dependencies: ["CQrace"], linkerSettings: linux + [security]),
-        .target(
-            name: "QraceCloud",
-            dependencies: ["CQraceCloud"],
-            linkerSettings: linux + [security, systemConfiguration]
-        ),
         .target(name: "QraceControl", dependencies: ["CQraceControl", "CQraceTwin"], linkerSettings: linux),
         .target(name: "QraceTuner", dependencies: ["CQraceTuner"], linkerSettings: linux),
     ]

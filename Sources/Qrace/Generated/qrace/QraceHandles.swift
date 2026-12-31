@@ -41,6 +41,19 @@ extension QraceLayer {
         }
     }
 
+    /// The bookings a quantum computer had when it was asked.
+    final class Bookings {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_bookings_free(pointer)
+        }
+    }
+
     /// Circuits to be sent as one job.
     final class Circuits {
         let pointer: OpaquePointer?
@@ -232,6 +245,19 @@ extension QraceLayer {
         }
     }
 
+    /// The projects a user had when the cloud was asked.
+    final class Projects {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_projects_free(pointer)
+        }
+    }
+
     /// A server that knows some quantum computers, and the token or the key it is asked with.
     final class Provider {
         let pointer: OpaquePointer?
@@ -258,6 +284,19 @@ extension QraceLayer {
 
         deinit {
             qrace_quantum_circuit_free(pointer)
+        }
+    }
+
+    /// What a user had asked a cloud for when it was asked.
+    final class Requests {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_requests_free(pointer)
         }
     }
 

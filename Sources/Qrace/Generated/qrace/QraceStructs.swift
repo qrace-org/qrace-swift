@@ -38,6 +38,49 @@ extension QraceLayer {
         }
     }
 
+    /// A time in which a quantum computer runs the jobs of one user.
+    struct Booking: Equatable {
+        /// Zero-terminated text the bookings own, valid until they are freed, as is the one below.
+        var id: String? = nil
+        /// Whose it is, or empty text: only they and administrators are told.
+        var userId: String? = nil
+        /// In seconds since 1970, in UTC, as is the one below.
+        var startsAt: Double = 0
+        var endsAt: Double = 0
+
+        static func read(_ native: CQrace.QraceBooking) -> Booking {
+            var value = Booking()
+            value.id = readText(native.id)
+            value.userId = readText(native.user_id)
+            value.startsAt = native.starts_at
+            value.endsAt = native.ends_at
+            return value
+        }
+    }
+
+    /// What a quantum computer allows in a booking.
+    struct BookingRules: Equatable {
+        /// In seconds, as is the one below.
+        var minLength: Double = 0
+        var maxLength: Double = 0
+        /// The bookings of one user that may start on a day, in UTC.
+        var maxPerDay: UInt64 = 0
+        /// How many seconds the user may run nothing before jobs of others are run meanwhile.
+        var maxIdleTime: Double = 0
+        /// How far ahead a booking may start, in days.
+        var maxDaysAhead: UInt64 = 0
+
+        static func read(_ native: CQrace.QraceBookingRules) -> BookingRules {
+            var value = BookingRules()
+            value.minLength = native.min_length
+            value.maxLength = native.max_length
+            value.maxPerDay = native.max_per_day
+            value.maxIdleTime = native.max_idle_time
+            value.maxDaysAhead = native.max_days_ahead
+            return value
+        }
+    }
+
     /// A complex number: a real and an imaginary part.
     struct Complex: Equatable {
         var re: Double = 0
@@ -155,6 +198,35 @@ extension QraceLayer {
         }
     }
 
+    /// A group of users with time on the backends of a cloud.
+    struct Project: Equatable {
+        /// Zero-terminated text the projects own, valid until they are freed, as are the two below.
+        var id: String? = nil
+        var name: String? = nil
+        /// It may be empty text.
+        var description: String? = nil
+        /// Whether it is the one that a user has to themselves.
+        var isPersonal: Bool = false
+        /// Whether it may run jobs.
+        var isActive: Bool = false
+        /// Whether its jobs may have pulses of their own.
+        var isPulseAllowed: Bool = false
+        /// The seconds left on the backends, which its last job may have made negative.
+        var qpuSeconds: Double = 0
+
+        static func read(_ native: CQrace.QraceProject) -> Project {
+            var value = Project()
+            value.id = readText(native.id)
+            value.name = readText(native.name)
+            value.description = readText(native.description)
+            value.isPersonal = native.is_personal
+            value.isActive = native.is_active
+            value.isPulseAllowed = native.is_pulse_allowed
+            value.qpuSeconds = native.qpu_seconds
+            return value
+        }
+    }
+
     /// Qubits or bits declared under one name.
     struct Register: Equatable {
         /// Zero-terminated text the circuit owns, valid until the circuit is freed.
@@ -169,6 +241,41 @@ extension QraceLayer {
             value.name = readText(native.name)
             value.size = native.size
             value.isIndexed = native.is_indexed
+            return value
+        }
+    }
+
+    /// What a user asked a cloud for, and what became of it.
+    struct Request: Equatable {
+        /// Zero-terminated text the requests own, valid until they are freed, as is each below.
+        var id: String? = nil
+        /// What it asks for, as the cloud names it: `time`, `new-project`, `pulses` or `membership`.
+        var kind: String? = nil
+        /// The name of the project it is about.
+        var projectName: String? = nil
+        /// The seconds that it asks for, or 0 if it is for something else.
+        var qpuSeconds: Double = 0
+        /// Why, as its user said.
+        var reason: String? = nil
+        var status: RequestStatus = .pending
+        /// What the one who decided had to say, or empty text.
+        var answer: String? = nil
+        /// The seconds that it was granted, or 0.
+        var grantedQpuSeconds: Double = 0
+        /// In seconds since 1970, in UTC.
+        var createdAt: Double = 0
+
+        static func read(_ native: CQrace.QraceRequest) -> Request {
+            var value = Request()
+            value.id = readText(native.id)
+            value.kind = readText(native.kind)
+            value.projectName = readText(native.project_name)
+            value.qpuSeconds = native.qpu_seconds
+            value.reason = readText(native.reason)
+            value.status = RequestStatus.read(native.status)
+            value.answer = readText(native.answer)
+            value.grantedQpuSeconds = native.granted_qpu_seconds
+            value.createdAt = native.created_at
             return value
         }
     }

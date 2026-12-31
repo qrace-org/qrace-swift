@@ -101,6 +101,27 @@ extension QraceLayer {
         }
     }
 
+    /// Where a request is.
+    enum RequestStatus: Int {
+        /// Nobody has decided on it yet.
+        case pending = 0
+        case granted = 1
+        case declined = 2
+        /// The one who asked took it back.
+        case withdrawn = 3
+
+        static func read(_ native: CQrace.QraceRequestStatus) -> RequestStatus {
+            guard let value = RequestStatus(rawValue: Int(native.rawValue)) else {
+                fatalError("the library gave \(native.rawValue), which is no RequestStatus: it is of another version")
+            }
+            return value
+        }
+
+        var native: CQrace.QraceRequestStatus {
+            CQrace.QraceRequestStatus(rawValue: numericCast(rawValue))
+        }
+    }
+
     /// What a call came to. Anything but `QRACE_OK` is a failure.
     ///
     /// The numbers are those of qrace-control's `QraceControlStatus`, which has more of them: qrace has no
