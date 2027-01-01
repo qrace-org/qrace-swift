@@ -75,7 +75,7 @@ public final class Twin: @unchecked Sendable {
     private var handle: QraceTwinLayer.QraceControlTwin?
     private let lock = NSLock()
 
-    /// Starts a chip behind the instruments that the wiring names.
+    /// Starts the chip and the instruments that the wiring names.
     public init(chip: Chip, wiring: Wiring, options: TwinOptions = TwinOptions()) throws {
         let layerOptions = try options.makeLayerOptions()
         let handle = try QraceTwinLayer.start(chip: chip.handle, wiring: wiring.handle, options: layerOptions)

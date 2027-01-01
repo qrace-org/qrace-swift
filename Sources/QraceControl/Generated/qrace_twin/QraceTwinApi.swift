@@ -16,7 +16,7 @@ import CQraceTwin
 
 extension QraceTwinLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.0-rc.6"
+    static let version = "2027.1.0"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -91,7 +91,7 @@ extension QraceTwinLayer {
         return Addresses.read(addressesNative)
     }
 
-    /// Writes the version of the library that is loaded to `*version`, as `2027.1.0-rc.6`. It may be
+    /// Writes the version of the library that is loaded to `*version`, as `2027.1.0`. It may be
     /// another than the one a program was compiled with. Free it with `qrace_twin_free_string`.
     static func getVersion() throws -> String? {
         var versionNative: UnsafeMutablePointer<CChar>?
@@ -99,7 +99,7 @@ extension QraceTwinLayer {
         return takeText(versionNative)
     }
 
-    /// Starts a twin of a chip and the wiring of the instruments to it, on free local ports, and
+    /// Starts the digital twin of a chip, its wiring and its instruments, on free local ports, and
     /// writes its handle to `*twin`, or null if it fails. The chip and the wiring are copied: they may
     /// be freed once it returns.
     ///
