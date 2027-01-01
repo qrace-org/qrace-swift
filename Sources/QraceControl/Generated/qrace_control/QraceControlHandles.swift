@@ -186,6 +186,20 @@ extension QraceControlLayer {
         }
     }
 
+    /// What stops the run of a cluster. It may be used from any thread, also while another uses the
+    /// cluster, and after the cluster is closed.
+    final class RunControl {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_control_run_control_free(pointer)
+        }
+    }
+
     /// A schedule of gates and pulse-level operations, checked.
     final class Schedule {
         let pointer: OpaquePointer?
