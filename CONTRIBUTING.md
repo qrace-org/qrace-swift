@@ -22,7 +22,7 @@ one.
 | --- | --- |
 | `Sources` | The products, one folder for each component of qrace, with its generated layer over the C library |
 | `docs` | The guides and the reference |
-| `Examples` | Programs, and in `data` the files that they read |
+| `Examples` | Programs, each with its test, and in `data` the files that they read |
 | `Tests` | A test of each product |
 
 The C libraries are files of [qrace's releases](https://github.com/qrace-org/qrace/releases), which `Package.swift` names.
@@ -31,8 +31,7 @@ The C libraries are files of [qrace's releases](https://github.com/qrace-org/qra
 
 ```shell
 swift test
-swift build --package-path Examples
+swift test --package-path Examples
 ```
 
-The tests use each product once, the instruments and the chip being simulated. The unit tests are in qrace, and pass before each
-release.
+The instruments and the chip are simulated. The unit tests are in qrace, and pass before each release.

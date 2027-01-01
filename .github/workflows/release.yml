@@ -27,10 +27,17 @@ jobs:
           - { runner: macos-26 }
     steps:
       - uses: actions/checkout@v7
-        with:
-          repository: qrace-org/qrace
-          ref: v2027.1.4
-      - run: tools/release/fetch-swift.sh
+      - name: Run two examples with the package from GitHub
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          address="url: \"https://github.com/qrace-org/qrace-swift\", exact: \"${TAG#v}\""
+          sed "s|name: \"qrace-swift\", path: \"..\"|$address|" Examples/Package.swift > Package.swift.new
+          mv Package.swift.new Examples/Package.swift
+          grep -F "$address" Examples/Package.swift
+          swift run --package-path Examples bell
+          cd Examples/data/two_transmons
+          swift run --package-path ../.. tune_qubit
 
   page:
     name: Make the page
@@ -40,15 +47,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-        with:
-          repository: qrace-org/qrace
-          ref: v2027.1.4
-      - uses: astral-sh/setup-uv@v7
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          uv run --project tools tools/release/notes.py v2027.1.4 swift > notes.md
+          # The section of this version, without the links at the end of the changelog.
+          awk -v heading="## [$TAG]" '/^## \[/ { is_found = index($0, heading) == 1; next } /^\[v/ { next } is_found' \
+            CHANGELOG.md > changes.md
+          grep -q . changes.md
+          cat .github/release.md changes.md > notes.md
           case "$TAG" in *-rc.*) prerelease=true ;; *) prerelease=false ;; esac
-          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "qrace 2027.1.4 for Swift" \
-            --notes-file notes.md --prerelease="$prerelease"
+          gh release create "$TAG" --verify-tag --title "qrace 2027.1.5 for Swift" --notes-file notes.md \
+            --prerelease="$prerelease"

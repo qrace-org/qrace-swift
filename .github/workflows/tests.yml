@@ -28,7 +28,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: swift test
-      - run: swift build --package-path Examples
-      - run: swift run --package-path Examples bell | diff Examples/bell/bell.txt -
-      - run: swift run --package-path ../.. run_on_twin
-        working-directory: Examples/data/twin
+      - run: swift test --package-path Examples

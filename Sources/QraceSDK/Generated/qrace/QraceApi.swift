@@ -16,7 +16,7 @@ import CQrace
 
 extension QraceLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.4"
+    static let version = "2027.1.5"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -547,7 +547,7 @@ extension QraceLayer {
         return Statevector(statevectorNative)
     }
 
-    /// The version of the library that is loaded, as `2027.1.4`. It may be another than the one a
+    /// The version of the library that is loaded, as `2027.1.5`. It may be another than the one a
     /// program was compiled with.
     ///
     /// On success `*version` is text to free with `qrace_free_string`; on failure it is null.
