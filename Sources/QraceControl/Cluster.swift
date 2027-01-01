@@ -42,6 +42,8 @@ public actor Cluster {
     private let queue = InstrumentQueue(label: "qrace.control.cluster")
     /// None before it is connected, and once it is closed.
     private var openHandle: QraceControlLayer.QbloxCluster?
+    /// Set once, as it is connected, and then used from any task.
+    private nonisolated(unsafe) var runControl: QraceControlLayer.RunControl?
 
     private init() {}
 
@@ -97,6 +99,13 @@ public actor Cluster {
             cluster: handle, instructions: instructions.handle, timeoutMs: milliseconds)
     }
 
+    /// Stops the run that another task waits for: every sequencer of the cluster stops, and the call that waits
+    /// throws an error of the kind `stopped`. It does not wait for the calls before it, and the next run is not
+    /// stopped.
+    public nonisolated func stopRun() throws {
+        try QraceControlLayer.runControlStop(control: runControl)
+    }
+
     /// Gives what a run of the instructions measured, once it is done, by the label of the acquisition: a bit
     /// of the program, as `c[0]`.
     public func getResults(_ instructions: ClusterInstructions) throws -> [String: AcquisitionResult] {
@@ -135,6 +144,7 @@ public actor Cluster {
 
     private func open(_ address: String, _ timeout: Duration) throws {
         openHandle = try QraceControlLayer.qbloxConnect(address: address, timeoutMs: try Checks.checkTimeout(timeout))
+        runControl = try QraceControlLayer.qbloxGetRunControl(cluster: handle)
     }
 }
 
