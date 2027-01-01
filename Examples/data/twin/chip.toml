@@ -1,0 +1,53 @@
+# Two transmons on one feedline, read at weak readout.
+noise_seed = 7
+# The parked coupler's static ZZ is left out: with it, the twin plays the two transmons together, far slower,
+# for each test that drives them at once. The coupler's current still moves each.
+static_zz = false
+
+[transmons.q0]
+frequency = 4.8e9
+anharmonicity = -230e6
+rabi_frequency = 60e6
+t1 = 60e-6
+t2 = 50e-6
+
+[resonators.q0]
+frequency = 6.5e9
+dispersive_shift = -1e6
+bare_frequency = 6.502e9
+# At the chip, after the feedline's -20 dB: 0.5 of full scale, which punchout sweeps up to.
+critical_amplitude = 0.05
+internal_quality = 1e6
+coupling_quality = 2e4
+
+[transmons.q1]
+frequency = 5.1e9
+anharmonicity = -220e6
+rabi_frequency = 50e6
+t1 = 45e-6
+t2 = 40e-6
+
+[resonators.q1]
+frequency = 6.81e9
+dispersive_shift = -0.8e6
+bare_frequency = 6.812e9
+critical_amplitude = 0.1
+internal_quality = 5e5
+coupling_quality = 3e4
+
+# A tunable coupler between them, unlike the V8a's (see tergite_v8a): below its resonators, strongly
+# coupled, and with qubits so close that the CZ, through |20> of q1, is at 80 MHz, below the 100 MHz
+# Chalmers designs for. Parked at 0 A at 6.04 GHz, 0.94 GHz above q1 and 1.24 GHz above q0, off its top,
+# 6.2 GHz at -0.67 mA, it gives them about -410 kHz of ZZ. It crosses q1 at about 1.07 mA and -2.41 mA, and q0 at
+# about 1.29 mA and -2.62 mA.
+[couplers.q0_q1]
+transmons = ["q0", "q1"]
+max_frequency = 6.2e9
+anharmonicity = -110e6
+# A coupler's T1 and T2 of tens of microseconds, so that what leaks into it decays between shots, as on a chip.
+t1 = 20e-6
+t2 = 20e-6
+couplings = [70e6, 75e6]
+flux_offset = 0.1
+flux_per_current = 150.0
+flux_per_amplitude = 0.25

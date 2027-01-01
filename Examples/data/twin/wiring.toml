@@ -1,0 +1,24 @@
+[drives.q0]
+component = "cluster"
+slot = 2
+index = 0
+
+[drives.q1]
+component = "cluster"
+slot = 2
+index = 1
+
+[[feedlines]]
+transmons = ["q0", "q1"]
+source = { component = "cluster", slot = 4, index = 0, gain = -20 }
+sink = { component = "cluster", slot = 4, index = 0 }
+delay = 100
+noise = 1e-3
+
+[biases.q0_q1]
+component = "spi"
+module = 4
+dac = 1
+
+[fluxes.q0_q1]
+port = { component = "cluster", slot = 6, index = 0 }

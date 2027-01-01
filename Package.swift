@@ -13,7 +13,7 @@
 
 import PackageDescription
 
-let version = "2027.1.3"
+let version = "2027.1.4"
 
 /// Names the C library of a part, which is a file of qrace's release on GitHub.
 func takeLibrary(_ name: String, checksum: String) -> Target {
@@ -34,12 +34,13 @@ let package = Package(
         .library(name: "QraceTuner", targets: ["QraceTuner"]),
     ],
     targets: [
-        takeLibrary("CQrace", checksum: "9dc9afe24352219b6c3232a9bfd67ecc7582b397042d1a9a4b05bfc2bc48786e"),
-        takeLibrary("CQraceControl", checksum: "2fdde024761ca902ab17059aebd8a32b5bce50ee3f519b9c8400d616fec5986b"),
-        takeLibrary("CQraceTuner", checksum: "29cfac5d16d6d421b47c3b40736caae01c8363f09ea7fab54c9a7316d1764fc6"),
-        takeLibrary("CQraceTwin", checksum: "d88a94e5aa44d197a41edd1dd9f338c74d88c09a2967bbdd047d6f9fdb362532"),
-        .target(name: "Qrace", dependencies: ["CQrace"], linkerSettings: linux + [security]),
+        takeLibrary("CQrace", checksum: "38531d3519627ba7b93424fc9b655d68c96cc6b709064200ba098f3f40cc3a71"),
+        takeLibrary("CQraceControl", checksum: "bf8da678c47af90860bfcc9351791b27a70a882f5d92c29c521bef839befe41a"),
+        takeLibrary("CQraceTuner", checksum: "9baf248eb4f03fa41e09e98ebb672c4fd5a0ccb1d233dd0269ca35c5ed5b2307"),
+        takeLibrary("CQraceTwin", checksum: "57510e2005e9813f4382518202de396badd1e057f8663f2be6f87dd5e1a7704f"),
+        .target(name: "Qrace", dependencies: ["CQrace"], path: "Sources/QraceSDK", linkerSettings: linux + [security]),
         .target(name: "QraceControl", dependencies: ["CQraceControl", "CQraceTwin"], linkerSettings: linux),
         .target(name: "QraceTuner", dependencies: ["CQraceTuner"], linkerSettings: linux),
+        .testTarget(name: "PackageTests", dependencies: ["Qrace", "QraceControl", "QraceTuner"]),
     ]
 )

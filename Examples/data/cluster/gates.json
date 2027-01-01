@@ -1,0 +1,11 @@
+{
+  "name": "superpose and read out q0",
+  "repetitions": 1024,
+  "operations": [
+    {"name": "Reset", "qubits": ["q0"]},
+    {"name": "H", "qubits": ["q0"]},
+    {"name": "Rz", "theta": 90, "qubit": "q0"},
+    {"name": "X90", "qubit": "q0"},
+    {"name": "Measure", "qubits": ["q0"], "acq_label": "q0"}
+  ]
+}

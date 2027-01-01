@@ -1,0 +1,190 @@
+{
+  "attributes": {
+    "name": "resonator_spectroscopy",
+    "tuid": "20240904-151511-375"
+  },
+  "axes": {
+    "ro_frequenciesq06": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q06",
+        "long_name": "ro_frequenciesq06",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq07": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q07",
+        "long_name": "ro_frequenciesq07",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq08": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q08",
+        "long_name": "ro_frequenciesq08",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq09": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q09",
+        "long_name": "ro_frequenciesq09",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq10": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q10",
+        "long_name": "ro_frequenciesq10",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq11": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q11",
+        "long_name": "ro_frequenciesq11",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq12": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q12",
+        "long_name": "ro_frequenciesq12",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq13": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q13",
+        "long_name": "ro_frequenciesq13",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq14": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q14",
+        "long_name": "ro_frequenciesq14",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq15": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q15",
+        "long_name": "ro_frequenciesq15",
+        "units": "NA"
+      }
+    }
+  },
+  "variables": {
+    "yq06": {
+      "axes": [
+        "ro_frequenciesq06"
+      ],
+      "attributes": {
+        "qubit": "q06",
+        "long_name": "yq06",
+        "units": "NA"
+      }
+    },
+    "yq07": {
+      "axes": [
+        "ro_frequenciesq07"
+      ],
+      "attributes": {
+        "qubit": "q07",
+        "long_name": "yq07",
+        "units": "NA"
+      }
+    },
+    "yq08": {
+      "axes": [
+        "ro_frequenciesq08"
+      ],
+      "attributes": {
+        "qubit": "q08",
+        "long_name": "yq08",
+        "units": "NA"
+      }
+    },
+    "yq09": {
+      "axes": [
+        "ro_frequenciesq09"
+      ],
+      "attributes": {
+        "qubit": "q09",
+        "long_name": "yq09",
+        "units": "NA"
+      }
+    },
+    "yq10": {
+      "axes": [
+        "ro_frequenciesq10"
+      ],
+      "attributes": {
+        "qubit": "q10",
+        "long_name": "yq10",
+        "units": "NA"
+      }
+    },
+    "yq11": {
+      "axes": [
+        "ro_frequenciesq11"
+      ],
+      "attributes": {
+        "qubit": "q11",
+        "long_name": "yq11",
+        "units": "NA"
+      }
+    },
+    "yq12": {
+      "axes": [
+        "ro_frequenciesq12"
+      ],
+      "attributes": {
+        "qubit": "q12",
+        "long_name": "yq12",
+        "units": "NA"
+      }
+    },
+    "yq13": {
+      "axes": [
+        "ro_frequenciesq13"
+      ],
+      "attributes": {
+        "qubit": "q13",
+        "long_name": "yq13",
+        "units": "NA"
+      }
+    },
+    "yq14": {
+      "axes": [
+        "ro_frequenciesq14"
+      ],
+      "attributes": {
+        "qubit": "q14",
+        "long_name": "yq14",
+        "units": "NA"
+      }
+    },
+    "yq15": {
+      "axes": [
+        "ro_frequenciesq15"
+      ],
+      "attributes": {
+        "qubit": "q15",
+        "long_name": "yq15",
+        "units": "NA"
+      }
+    }
+  }
+}

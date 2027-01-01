@@ -1,0 +1,54 @@
+{
+  "attributes": {
+    "elements": [
+      "q06",
+      "q07"
+    ],
+    "name": "resonator_spectroscopy",
+    "tuid": "20250521-094646-890"
+  },
+  "axes": {
+    "ro_frequenciesq06": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q06",
+        "measured_qubit": "q06",
+        "long_name": "ro_frequenciesq06",
+        "units": "NA"
+      }
+    },
+    "ro_frequenciesq07": {
+      "attributes": {
+        "element_type": "qubit",
+        "qubit": "q07",
+        "measured_qubit": "q07",
+        "long_name": "ro_frequenciesq07",
+        "units": "NA"
+      }
+    }
+  },
+  "variables": {
+    "yq06": {
+      "axes": [
+        "ro_frequenciesq06"
+      ],
+      "attributes": {
+        "qubit": "q06",
+        "element": "q06",
+        "long_name": "yq06",
+        "units": "NA"
+      }
+    },
+    "yq07": {
+      "axes": [
+        "ro_frequenciesq07"
+      ],
+      "attributes": {
+        "qubit": "q07",
+        "element": "q07",
+        "long_name": "yq07",
+        "units": "NA"
+      }
+    }
+  }
+}

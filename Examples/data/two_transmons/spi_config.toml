@@ -1,0 +1,7 @@
+# tergite-tuner's SPI configuration: the S4g DAC that biases each coupler. The twin ramps in real time, so
+# faster than tergite-tuner's 40 µA/s.
+[q06_q07]
+spi_module_number = 4
+dac_name = "dac1"
+ramp_rate = 10e-3
+ramp_max_step = 0.1e-3

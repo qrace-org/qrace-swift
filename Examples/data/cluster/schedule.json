@@ -1,0 +1,14 @@
+{
+  "name": "excite and read out q0",
+  "repetitions": 1024,
+  "clocks": {"q0.01": 5.1e9, "q0.ro": 7.2e9},
+  "operations": [
+    {"time": 0, "name": "IdlePulse", "duration": 200e-6},
+    {"time": 200e-6, "name": "DRAGPulse", "amplitude": 0.25, "beta": 2e-10, "duration": 20e-9,
+     "port": "q0:mw", "clock": "q0.01"},
+    {"time": 200.02e-6, "name": "SquarePulse", "amplitude": 0.1, "duration": 1e-6,
+     "port": "q0:res", "clock": "q0.ro"},
+    {"time": 200.12e-6, "name": "IQIntegration", "duration": 1e-6, "acq_label": "q0",
+     "port": "q0:res", "clock": "q0.ro"}
+  ]
+}

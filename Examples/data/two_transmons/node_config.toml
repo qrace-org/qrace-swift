@@ -1,0 +1,113 @@
+[resonator_spectroscopy]
+all = { frequency_span = 4e6, frequency_points = 41, repetitions = 100, reset.duration = 20e-6 }
+
+[qubit_01_spectroscopy]
+all = { frequency_span = 6e6, spec_amplitudes = [0.002, 0.005, 0.01], repetitions = 100 }
+
+[rabi_oscillations]
+all = { repetitions = 100 }
+
+[ramsey_correction]
+all = { repetitions = 100 }
+
+[t1]
+all = { repetitions = 200 }
+
+[t2]
+all = { repetitions = 200 }
+
+[t2_echo]
+all = { repetitions = 200 }
+
+[motzoi_parameter]
+all = { repetitions = 200 }
+
+[n_rabi_oscillations]
+all = { repetitions = 200 }
+
+[all_xy]
+all = { repetitions = 200 }
+
+[resonator_spectroscopy_1]
+all = { frequency_span = 4e6, frequency_points = 41, repetitions = 100, reset.duration = 240e-6 }
+
+[qubit_bring_up_spectroscopy]
+all = { spec_amplitudes = [0.008, 0.08], spec.spec_duration = 3e-6, repetitions = 100 }
+
+[punchout]
+all = { frequency_span = 6e6, ro_amplitudes = [0.02, 0.1, 0.18, 0.26, 0.34, 0.42, 0.5, 0.58], repetitions = 100 }
+
+[ro_frequency_two_state_optimization]
+all = { frequency_span = 4e6, frequency_points = 41, repetitions = 100 }
+
+[ro_amplitude_two_state_optimization]
+all = { amplitude_points = 12, repetitions = 500 }
+
+[qubit_12_spectroscopy]
+all = { frequency_span = 6e+06, spec_amplitudes = [0.002, 0.005, 0.01], spec.spec_duration = 3e-06, repetitions = 100 }
+
+[rabi_oscillations_12]
+all = { repetitions = 100 }
+
+[ramsey_correction_12]
+all = { repetitions = 100 }
+
+[motzoi_12_parameter]
+all = { repetitions = 200 }
+
+[n_rabi_12_oscillations]
+all = { repetitions = 200 }
+
+[resonator_spectroscopy_2]
+all = { frequency_span = 4000000.0, frequency_points = 41, repetitions = 100, reset = { duration = 0.00024 } }
+
+[ro_frequency_three_state_optimization]
+all = { frequency_span = 6e6, frequency_points = 61, repetitions = 100 }
+
+[ro_amplitude_three_state_optimization]
+all = { amplitude_points = 8, repetitions = 500 }
+
+[three_state_discrimination]
+all = { repetitions = 1000 }
+
+# Sequences long enough for the share in 0 to near where it ends, about 2 / (1 - p): the offset of the fit
+# is free, as tergite-tuner's, and is not known from shorter ones.
+[randomized_benchmarking]
+all = { seeds = 6, number_of_cliffords = [0, 32, 128, 512, 1024], repetitions = 200 }
+
+# Many seeds: relaxation leaves some sequences purer than others.
+[purity_benchmarking]
+all = { seeds = 10, number_of_cliffords = [0, 8, 32, 128, 512], repetitions = 100 }
+
+[coupler_anticrossing]
+q06_q07 = { current_start = -2.2e-3, current_stop = 2.0e-3, current_points = 43 }
+
+[qubit_spectroscopy_vs_current]
+all = { frequency_points = 31, repetitions = 200 }
+q06_q07 = { current_start = -2.2e-3, current_stop = 2.0e-3, current_points = 43 }
+
+[resonator_spectroscopy_vs_current]
+all = { frequency_span = 4e6, frequency_points = 41, repetitions = 100, reset.duration = 20e-6 }
+q06_q07 = { current_start = -2.2e-3, current_stop = 2.0e-3, current_points = 43 }
+
+# The CZ, its sweeps smaller than tergite-tuner's, as the twin simulates each shot of the pair and the coupler.
+# The amplitudes are of this chip's flux line, which swings the parked coupler by about 0.8 GHz at full scale.
+[cz_parametrization]
+all = { repetitions = 64 }
+q06_q07 = { cz_amplitudes = [0.35, 0.4, 0.45, 0.5], frequency_points = 21 }
+
+[cz_chevron]
+all = { repetitions = 64 }
+q06_q07 = { frequency_span = 6e6, frequency_points = 16, duration_step = 16e-9 }
+
+[cz_calibration]
+all = { repetitions = 64 }
+q06_q07 = { phase_points = 13 }
+
+[cz_local_phases]
+all = { repetitions = 64 }
+q06_q07 = { phase_points = 13 }
+
+[cz_rb]
+# tergite-tuner's 500 shots; one seed, to 64 Cliffords, which the decays need.
+q06_q07 = { seeds = 1, number_of_cliffords = [0, 4, 8, 16, 32, 64] }
