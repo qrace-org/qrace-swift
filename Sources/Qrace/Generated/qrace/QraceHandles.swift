@@ -137,6 +137,19 @@ extension QraceLayer {
         }
     }
 
+    /// What several runs counted, each with its name, to be drawn in one chart.
+    final class HistogramRuns {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_histogram_runs_free(pointer)
+        }
+    }
+
     /// The instructions of a circuit, or of one side of an `if`, in the order they are done.
     final class Instructions {
         let pointer: OpaquePointer?

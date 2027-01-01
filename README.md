@@ -11,7 +11,7 @@ Quantum circuits, the control of a quantum computer's instruments, and its calib
 Add the package to your `Package.swift`, and the products that you use to your target:
 
 ```swift
-.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.2")
+.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.3")
 ```
 
 ```swift

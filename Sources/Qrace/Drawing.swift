@@ -34,11 +34,20 @@ extension QuantumCircuit {
     }
 
     /// Draws the circuit as the text of an SVG file, for a page. `fold` is the most columns of the circuit a row has,
-    /// 25 if left out, or -1 for one row. `scale` is how many times its own size the drawing is shown at.
-    public func drawSVG(fold: Int? = nil, scale: Double = 1, theme: Theme = .light) throws -> String {
+    /// 25 if left out, or -1 for one row, and `width` the most units a row is wide, before the drawing is scaled. `scale`
+    /// is how many times its own size the drawing is shown at.
+    public func drawSVG(
+        fold: Int? = nil,
+        width: Double? = nil,
+        scale: Double = 1,
+        theme: Theme = .light
+    ) throws -> String {
         let options = try QraceLayer.svgOptionsNew()
         if let fold {
             try QraceLayer.svgOptionsSetFold(options: options, fold: try Checks.checkInt32(fold, "fold"))
+        }
+        if let width {
+            try QraceLayer.svgOptionsSetWidth(options: options, width: width)
         }
         try QraceLayer.svgOptionsSetScale(options: options, scale: scale)
         try QraceLayer.svgOptionsSetTheme(options: options, theme: theme.layerTheme)
@@ -56,11 +65,53 @@ extension QuantumCircuit {
     }
 }
 
-/// Draws counts as the text of an SVG chart: a bar for each key, as high as its count. `scale` is how many times its
-/// own size the chart is shown at.
-public func drawHistogramSVG(_ counts: Counts, scale: Double = 1, theme: Theme = .light) throws -> String {
+/// What a run counted, and the name the run has in a chart.
+public struct NamedCounts: Sendable {
+    public var name: String
+    public var counts: Counts
+
+    public init(name: String, counts: Counts) {
+        self.name = name
+        self.counts = counts
+    }
+}
+
+/// Draws counts as the text of an SVG chart: a bar for each key, as high as its count, or as the part of the shots that
+/// had it if it `shouldShowProbabilities`. `scale` is how many times its own size the chart is shown at.
+public func drawHistogramSVG(
+    _ counts: Counts,
+    scale: Double = 1,
+    theme: Theme = .light,
+    shouldShowProbabilities: Bool = false
+) throws -> String {
+    let options = try makeHistogramOptions(scale, theme, shouldShowProbabilities)
+    return try QraceLayer.drawHistogramSvg(counts: try writeCounts(counts), options: options)!
+}
+
+/// Draws the counts of 1 to 4 runs as one such chart, to compare them: each key has a bar of each run.
+public func drawHistogramOfRunsSVG(
+    _ runs: [NamedCounts],
+    scale: Double = 1,
+    theme: Theme = .light,
+    shouldShowProbabilities: Bool = false
+) throws -> String {
+    let options = try makeHistogramOptions(scale, theme, shouldShowProbabilities)
+    let named = try QraceLayer.histogramRunsNew()
+    for run in runs {
+        try QraceLayer.histogramRunsAdd(runs: named, name: run.name, counts: try writeCounts(run.counts))
+    }
+    return try QraceLayer.drawHistogramOfRunsSvg(runs: named, options: options)!
+}
+
+private func makeHistogramOptions(
+    _ scale: Double,
+    _ theme: Theme,
+    _ shouldShowProbabilities: Bool
+) throws -> QraceLayer.HistogramOptions {
     let options = try QraceLayer.histogramOptionsNew()
     try QraceLayer.histogramOptionsSetScale(options: options, scale: scale)
     try QraceLayer.histogramOptionsSetTheme(options: options, theme: theme.layerTheme)
-    return try QraceLayer.drawHistogramSvg(counts: try writeCounts(counts), options: options)!
+    try QraceLayer.histogramOptionsSetShouldShowProbabilities(
+        options: options, shouldShowProbabilities: shouldShowProbabilities)
+    return options
 }

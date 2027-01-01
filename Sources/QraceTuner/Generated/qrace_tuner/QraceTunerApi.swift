@@ -16,7 +16,7 @@ import CQraceTuner
 
 extension QraceTunerLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.2"
+    static let version = "2027.1.3"
 
     static func check(_ status: Int32) throws {
         if status == 0 {

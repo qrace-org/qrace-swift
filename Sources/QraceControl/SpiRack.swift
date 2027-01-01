@@ -87,6 +87,21 @@ public actor SpiRack {
         try QraceControlLayer.spiRackGetCurrent(rack: handle, module: number(module), dac: number(dac))
     }
 
+    /// Adds the couplers of an SPI configuration, the text of an `spi_config.toml`, to set the current of
+    /// each by its name: the S4g that each is on, and the ramp of its DAC.
+    public func addCouplers(_ spiConfig: String) throws {
+        try QraceControlLayer.spiRackAddCouplers(rack: handle, spiConfig: spiConfig)
+    }
+
+    /// Sets the current, in amperes, that biases a coupler, within its `max_current`.
+    public func setCouplerCurrent(_ coupler: String, to current: Double) throws {
+        try QraceControlLayer.spiRackSetCouplerCurrent(rack: handle, coupler: coupler, current: current)
+    }
+
+    public func getCouplerCurrent(_ coupler: String) throws -> Double {
+        try QraceControlLayer.spiRackGetCouplerCurrent(rack: handle, coupler: coupler)
+    }
+
     /// Sets the voltage, in volts, of a DAC of a D5a.
     public func setVoltage(module: Int, dac: Int, to voltage: Double) throws {
         try QraceControlLayer.spiRackSetVoltage(rack: handle, module: number(module), dac: number(dac), voltage: voltage)

@@ -16,7 +16,7 @@ import CQraceControl
 
 extension QraceControlLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.2"
+    static let version = "2027.1.3"
 
     /// The most modules an SPI rack holds: they are at the addresses 1 to 15.
     static let spiMaxModules = 15
@@ -392,7 +392,7 @@ extension QraceControlLayer {
         return takeText(jsonNative)
     }
 
-    /// Writes the version of the library that is loaded to `*version`, as `2027.1.2`. It may be
+    /// Writes the version of the library that is loaded to `*version`, as `2027.1.3`. It may be
     /// another than the one a program was compiled with. Free it with `qrace_control_free_string`.
     static func getVersion() throws -> String? {
         var versionNative: UnsafeMutablePointer<CChar>?
@@ -1837,6 +1837,18 @@ extension QraceControlLayer {
         return SequencerStatus.read(statusNative)
     }
 
+    /// Adds the couplers of an SPI configuration, to set the current of each by its name: the S4g that
+    /// each is on, unless it was added before, and the ramp of its DAC. Nothing that the rack outputs
+    /// changes. `spi_config` is the text of an `spi_config.toml`, which qrace-tuner reads too.
+    static func spiRackAddCouplers(rack: SpiRack?, spiConfig: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(rack) {} }
+        let rackNative = rack?.pointer
+        let spiConfigNative = try arena.copyText(spiConfig)
+        try check(qrace_control_spi_rack_add_couplers(rackNative, spiConfigNative))
+    }
+
     /// Says that the module at `address`, 1 to 15, is of `module_type`, and reads its DACs.
     /// Nothing they output changes. A module is added before its DACs are used.
     static func spiRackAddSpiModule(rack: SpiRack?, address: UInt8, moduleType: SpiModuleType) throws {
@@ -1881,6 +1893,18 @@ extension QraceControlLayer {
         var negativeNative = Double()
         try check(qrace_control_spi_rack_get_battery_voltages(rackNative, &positiveNative, &negativeNative))
         return (positiveNative, negativeNative)
+    }
+
+    /// Writes the current, in amperes, that biases a coupler to `*current`.
+    static func spiRackGetCouplerCurrent(rack: SpiRack?, coupler: String?) throws -> Double {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(rack) {} }
+        let rackNative = rack?.pointer
+        let couplerNative = try arena.copyText(coupler)
+        var currentNative = Double()
+        try check(qrace_control_spi_rack_get_coupler_current(rackNative, couplerNative, &currentNative))
+        return currentNative
     }
 
     /// Writes the current, in amperes, that a DAC of an S4g outputs to `*current`.
@@ -1978,6 +2002,18 @@ extension QraceControlLayer {
         var voltageNative = Double()
         try check(qrace_control_spi_rack_get_voltage(rackNative, moduleNative, dacNative, &voltageNative))
         return voltageNative
+    }
+
+    /// Sets the current, in amperes, that biases a coupler. It must be within the coupler's
+    /// `max_current`, either way. This returns when the coupler's ramp is done.
+    static func spiRackSetCouplerCurrent(rack: SpiRack?, coupler: String?, current: Double) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(rack) {} }
+        let rackNative = rack?.pointer
+        let couplerNative = try arena.copyText(coupler)
+        let currentNative = current
+        try check(qrace_control_spi_rack_set_coupler_current(rackNative, couplerNative, currentNative))
     }
 
     /// Sets the current, in amperes, that DAC `dac` of the S4g at address `module` outputs. It

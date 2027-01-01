@@ -16,7 +16,7 @@ import CQrace
 
 extension QraceLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.2"
+    static let version = "2027.1.3"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -291,6 +291,21 @@ extension QraceLayer {
         return takeText(drawingNative)
     }
 
+    /// Draws what 1 to 4 runs counted as one such chart, to compare them: each key has a bar of each
+    /// run side by side, in the colour that the name of the run has above the chart.
+    ///
+    /// `options` is null, or how to draw it. On success `*svg` is text to free with
+    /// `qrace_free_string`; on failure it is null.
+    static func drawHistogramOfRunsSvg(runs: HistogramRuns?, options: HistogramOptions?) throws -> String? {
+        defer { withExtendedLifetime(runs) {} }
+        defer { withExtendedLifetime(options) {} }
+        let runsNative = runs?.pointer
+        let optionsNative = options?.pointer
+        var svgNative: UnsafeMutablePointer<CChar>?
+        try check(qrace_draw_histogram_of_runs_svg(runsNative, optionsNative, &svgNative))
+        return takeText(svgNative)
+    }
+
     /// Draws counts as the text of an SVG file: a bar for each key in the order of the keys, as
     /// high as its count. It is one `<svg>` element that needs no other file.
     ///
@@ -532,7 +547,7 @@ extension QraceLayer {
         return Statevector(statevectorNative)
     }
 
-    /// The version of the library that is loaded, as `2027.1.2`. It may be another than the one a
+    /// The version of the library that is loaded, as `2027.1.3`. It may be another than the one a
     /// program was compiled with.
     ///
     /// On success `*version` is text to free with `qrace_free_string`; on failure it is null.
@@ -608,12 +623,45 @@ extension QraceLayer {
         try check(qrace_histogram_options_set_scale(optionsNative, scaleNative))
     }
 
+    /// Sets whether a bar is as high as the part of the shots that had its key, and not as their
+    /// count.
+    static func histogramOptionsSetShouldShowProbabilities(
+        options: HistogramOptions?,
+        shouldShowProbabilities: Bool
+    ) throws {
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let shouldShowProbabilitiesNative = shouldShowProbabilities
+        try check(qrace_histogram_options_set_should_show_probabilities(optionsNative, shouldShowProbabilitiesNative))
+    }
+
     /// Sets whether the chart is for a light page or a dark one.
     static func histogramOptionsSetTheme(options: HistogramOptions?, theme: Theme) throws {
         defer { withExtendedLifetime(options) {} }
         let optionsNative = options?.pointer
         let themeNative = theme.native
         try check(qrace_histogram_options_set_theme(optionsNative, themeNative))
+    }
+
+    /// Adds a copy of what a run counted to the end of the list, with the name it has in the chart.
+    static func histogramRunsAdd(runs: HistogramRuns?, name: String?, counts: Counts?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(runs) {} }
+        defer { withExtendedLifetime(counts) {} }
+        let runsNative = runs?.pointer
+        let nameNative = try arena.copyText(name)
+        let countsNative = counts?.pointer
+        try check(qrace_histogram_runs_add(runsNative, nameNative, countsNative))
+    }
+
+    /// Makes a list of runs, empty, to be drawn in one chart.
+    ///
+    /// On success `*runs` is a handle to free with `qrace_histogram_runs_free`; on failure it is null.
+    static func histogramRunsNew() throws -> HistogramRuns {
+        var runsNative: OpaquePointer?
+        try check(qrace_histogram_runs_new(&runsNative))
+        return HistogramRuns(runsNative)
     }
 
     /// Writes to `*clbits` the bits that the instruction at `index` writes, and to `*clbit_count` how
@@ -2175,6 +2223,16 @@ extension QraceLayer {
         let optionsNative = options?.pointer
         let themeNative = theme.native
         try check(qrace_svg_options_set_theme(optionsNative, themeNative))
+    }
+
+    /// Sets the most units a row is wide, before the drawing is scaled: a longer one goes on in a row
+    /// below, as it does after the columns of the fold. A row has one column at least. A width that is
+    /// not above 0, or is no finite number, is refused.
+    static func svgOptionsSetWidth(options: SvgOptions?, width: Double) throws {
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let widthNative = width
+        try check(qrace_svg_options_set_width(optionsNative, widthNative))
     }
 
     /// Makes a device that is the same as another, and apart from it: a circuit may be fitted to one
