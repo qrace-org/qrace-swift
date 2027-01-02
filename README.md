@@ -12,7 +12,7 @@ chip, and calibrate the chip. It needs no Python, and no quantum computer to try
 Add the package to your `Package.swift`, and the products that you use to your target:
 
 ```swift
-.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.8")
+.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.9")
 ```
 
 ```swift

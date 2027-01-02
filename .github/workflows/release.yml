@@ -57,5 +57,5 @@ jobs:
           grep -q . changes.md
           cat .github/release.md changes.md > notes.md
           case "$TAG" in *-rc.*) prerelease=true ;; *) prerelease=false ;; esac
-          gh release create "$TAG" --verify-tag --title "qrace 2027.1.8 for Swift" --notes-file notes.md \
+          gh release create "$TAG" --verify-tag --title "qrace 2027.1.9 for Swift" --notes-file notes.md \
             --prerelease="$prerelease"

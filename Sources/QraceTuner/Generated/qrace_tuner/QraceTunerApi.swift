@@ -16,7 +16,7 @@ import CQraceTuner
 
 extension QraceTunerLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.8"
+    static let version = "2027.1.9"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -224,6 +224,27 @@ extension QraceTunerLayer {
         return takeText(jsonNative)
     }
 
+    /// Reads limits from TOML or JSON text, as `qrace_tuner_device_config_read` reads a device
+    /// configuration. Free them with `qrace_tuner_limits_free`.
+    static func limitsRead(text: String?, format: QraceControlFormat) throws -> Limits {
+        let arena = Arena()
+        defer { arena.free() }
+        let textNative = try arena.copyText(text)
+        let formatNative = format.native
+        var limitsNative: OpaquePointer?
+        try check(qrace_tuner_limits_read(textNative, formatNative, &limitsNative))
+        return Limits(limitsNative)
+    }
+
+    /// Writes limits to `*json`. Free it with `qrace_tuner_free_string`.
+    static func limitsToJson(limits: Limits?) throws -> String? {
+        defer { withExtendedLifetime(limits) {} }
+        let limitsNative = limits?.pointer
+        var jsonNative: UnsafeMutablePointer<CChar>?
+        try check(qrace_tuner_limits_to_json(limitsNative, &jsonNative))
+        return takeText(jsonNative)
+    }
+
     /// Reads a node configuration from TOML or JSON text, as `qrace_tuner_device_config_read` reads a device
     /// configuration. Free it with `qrace_tuner_node_config_free`.
     static func nodeConfigRead(text: String?, format: QraceControlFormat) throws -> NodeConfig {
@@ -371,6 +392,15 @@ extension QraceTunerLayer {
         let couplersNative = arena.copyArray(try couplers.map { try arena.copyText($0) })
         let couplerCountNative = try getLength("coupler_count", [couplers.count])
         try check(qrace_tuner_session_config_set_couplers(configNative, couplersNative, couplerCountNative))
+    }
+
+    /// Sets how far the session may go: what is beyond a limit fails its node before it is played or set.
+    static func sessionConfigSetLimits(config: SessionConfig?, limits: Limits?) throws {
+        defer { withExtendedLifetime(config) {} }
+        defer { withExtendedLifetime(limits) {} }
+        let configNative = config?.pointer
+        let limitsNative = limits?.pointer
+        try check(qrace_tuner_session_config_set_limits(configNative, limitsNative))
     }
 
     /// Sets how each node is run, in place of the defaults.

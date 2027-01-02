@@ -38,6 +38,7 @@ public final class Session: Sendable {
     ///   - output: The folder to write what is measured and found to.
     ///   - timeout: How long a cluster may take to answer, and to run a program beyond how long it plays.
     ///   - dependencies: The nodes that a node runs after, by its name, in place of its own.
+    ///   - limits: How far the session may go. Nothing is held back without them.
     public init(
         qubits: [String],
         deviceConfig: DeviceConfig,
@@ -50,7 +51,8 @@ public final class Session: Sendable {
         start: DeviceState? = nil,
         output: String? = nil,
         timeout: Duration = defaultTimeout,
-        dependencies: [String: [String]] = [:]
+        dependencies: [String: [String]] = [:],
+        limits: Limits? = nil
     ) async throws {
         let milliseconds = try getMilliseconds(timeout)
         guard (spiConfig == nil) == (spiPort == nil) else {
@@ -79,6 +81,9 @@ public final class Session: Sendable {
             }
             for (node, nodes) in dependencies {
                 try QraceTunerLayer.sessionConfigAddDependency(config: config, node: node, nodes: nodes)
+            }
+            if let limits {
+                try QraceTunerLayer.sessionConfigSetLimits(config: config, limits: limits.handle)
             }
             return Closable(try QraceTunerLayer.open(config: config), name: "session")
         }

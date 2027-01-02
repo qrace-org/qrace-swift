@@ -49,7 +49,7 @@ It needs Swift 6.2 or later, on Linux with glibc 2.34 or later (x86_64 or arm64)
 `Session(qubits:deviceConfig:hardwareConfig:clusters:...)` connects to each cluster, by its name in the hardware
 configuration. `close()` closes the connections, and so does letting go of the session.
 
-`DeviceConfig`, `NodeConfig`, `HardwareConfig`, `SpiConfig` and `DeviceState` are each made with
+`DeviceConfig`, `NodeConfig`, `HardwareConfig`, `SpiConfig`, `Limits` and `DeviceState` are each made with
 `init(contentsOfFile:)`, read by the end of the file's name, or `init(json:)`, and have `toJSON()`. The hardware
 configuration also reads YAML, with `init(yaml:)`, and the others TOML, with `init(toml:)`.
 
@@ -63,6 +63,7 @@ The other arguments may each be left out:
 | `output` | The folder to write what is measured and found to. |
 | `timeout` | How long a cluster may take to answer, and to run a program beyond how long it plays: a `Duration`, of 60 seconds if left out. |
 | `dependencies` | The nodes that each node named here runs after, in place of its own. |
+| `limits` | [How far the session may go](https://qrace-org.github.io/qrace/latest/tuner/reference/session.html#limits). |
 
 ## Tune
 

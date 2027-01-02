@@ -1,8 +1,8 @@
-qrace 2027.1.8 for Swift:
+qrace 2027.1.9 for Swift:
 
 ```swift
-.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.8")
+.package(url: "https://github.com/qrace-org/qrace-swift", exact: "2027.1.9")
 ```
 
-[Documentation](https://qrace-org.github.io/qrace/latest/sdk/reference/swift.html) · [The release of qrace](https://github.com/qrace-org/qrace/releases/tag/v2027.1.8)
+[Documentation](https://qrace-org.github.io/qrace/latest/sdk/reference/swift.html) · [The release of qrace](https://github.com/qrace-org/qrace/releases/tag/v2027.1.9)
 

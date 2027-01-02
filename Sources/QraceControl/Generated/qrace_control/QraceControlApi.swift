@@ -16,7 +16,7 @@ import CQraceControl
 
 extension QraceControlLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.8"
+    static let version = "2027.1.9"
 
     /// The most modules an SPI rack holds: they are at the addresses 1 to 15.
     static let spiMaxModules = 15
@@ -392,7 +392,7 @@ extension QraceControlLayer {
         return takeText(jsonNative)
     }
 
-    /// Writes the version of the library that is loaded to `*version`, as `2027.1.8`. It may be
+    /// Writes the version of the library that is loaded to `*version`, as `2027.1.9`. It may be
     /// another than the one a program was compiled with. Free it with `qrace_control_free_string`.
     static func getVersion() throws -> String? {
         var versionNative: UnsafeMutablePointer<CChar>?

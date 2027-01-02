@@ -80,6 +80,19 @@ extension QraceTunerLayer {
         }
     }
 
+    /// How far a session may go, checked.
+    final class Limits {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_tuner_limits_free(pointer)
+        }
+    }
+
     /// tergite-tuner's `node_config.toml`, checked.
     final class NodeConfig {
         let pointer: OpaquePointer?

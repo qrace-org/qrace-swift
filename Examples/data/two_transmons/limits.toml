@@ -1,0 +1,22 @@
+# The limits of a session on this chip, wide enough for what the tests run with them.
+max_amplitude = { drive = 1.0, readout = 1.0, coupler = 1.0 }
+max_energy_per_shot = { drive = 1e-2, readout = 1e-2, coupler = 1e-2 }
+max_energy_per_run = { drive = 100.0, readout = 100.0, coupler = 100.0 }
+max_frequency_offset = 500e6
+max_pulse_duration = 2.0
+max_samples_per_waveform = 100000
+max_capture_duration = 10e-6
+max_repetitions = 2000
+max_points = 20000
+max_run_duration = 3600.0
+max_current = 3e-3
+
+[frequencies]
+"q06:res-q06.ro" = 6.5006e9
+"q07:res-q07.ro" = 6.8095e9
+"q06:mw-q06.01" = 4.8012e9
+"q07:mw-q07.01" = 5.0991e9
+"q06:mw-q06.12" = 4.5713e9
+"q07:mw-q07.12" = 4.8791e9
+# The control's f12 less the target's f01, as its CZ goes through |20>.
+"q06_q07:fl-q06_q07.cz" = 77.9e6
