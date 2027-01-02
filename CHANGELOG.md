@@ -3,6 +3,10 @@
 What changed in each version of the package. An entry starts with the component that it is about: `qrace-sdk` is the product
 `Qrace`, `qrace-control` is `QraceControl` and `qrace-tuner` is `QraceTuner`. Versions are [those of qrace](./README.md#versions).
 
+## [v2027.1.6] - 2027-01-02
+
+No change for Swift.
+
 ## [v2027.1.5] - 2027-01-01
 
 ### Changed
@@ -100,6 +104,7 @@ application [qrace-cloud](https://github.com/qrace-org/qrace-cloud).
 - [Packages of every language](https://github.com/qrace-org/qrace/blob/v2027.1.0/docs/src/installing.md), for Linux with glibc 2.34 or later on x86_64 and arm64, and for
   macOS on Apple silicon (R: Linux only).
 
+[v2027.1.6]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.6
 [v2027.1.5]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.5
 [v2027.1.4]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.4
 [v2027.1.3]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.3
