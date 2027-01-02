@@ -3,6 +3,13 @@
 What changed in each version of the package. An entry starts with the component that it is about: `qrace-sdk` is the product
 `Qrace`, `qrace-control` is `QraceControl` and `qrace-tuner` is `QraceTuner`. Versions are [those of qrace](./README.md#versions).
 
+## [v2027.1.8] - 2027-01-02
+
+### Fixed
+
+- **qrace-control**: a program includes files at most 100 times together. Twenty short files that each include the next one twice
+  took many seconds, and a few more would never have ended.
+
 ## [v2027.1.7] - 2027-01-02
 
 ### Fixed
@@ -112,6 +119,7 @@ application [qrace-cloud](https://github.com/qrace-org/qrace-cloud).
 - [Packages of every language](https://github.com/qrace-org/qrace/blob/v2027.1.0/docs/src/installing.md), for Linux with glibc 2.34 or later on x86_64 and arm64, and for
   macOS on Apple silicon (R: Linux only).
 
+[v2027.1.8]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.8
 [v2027.1.7]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.7
 [v2027.1.6]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.6
 [v2027.1.5]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.5
