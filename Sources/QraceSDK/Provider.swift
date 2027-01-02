@@ -305,12 +305,20 @@ public struct Backend: @unchecked Sendable {
         }
     }
 
-    /// Books the backend, and gives the id of the booking. Meanwhile it runs only the jobs of the token's user. The
-    /// token must be for no project.
-    public func createBooking(startsAt: Date, endsAt: Date) async throws -> String {
+    /// Books the backend, and gives the id of the booking. Meanwhile it runs only the jobs of those it is for: of the
+    /// token's user, unless the options say otherwise. The token must be for no project.
+    ///
+    /// A cloud that is too old to book for a project or for calibration refuses, with ``ErrorKind/unsupported``.
+    public func createBooking(
+        startsAt: Date, endsAt: Date, options: BookingOptions = BookingOptions()
+    ) async throws -> String {
         try await Background.run(taking: serverTurns) {
-            try QraceLayer.backendCreateBooking(
-                backend: handle, startsAt: startsAt.timeIntervalSince1970, endsAt: endsAt.timeIntervalSince1970) ?? ""
+            try QraceLayer.backendCreateBookingWith(
+                backend: handle,
+                startsAt: startsAt.timeIntervalSince1970,
+                endsAt: endsAt.timeIntervalSince1970,
+                options: try options.makeHandle()
+            ) ?? ""
         }
     }
 

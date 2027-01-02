@@ -15,6 +15,25 @@
 import CQrace
 
 extension QraceLayer {
+    /// Whether a booking stays.
+    enum BookingStatus: Int {
+        /// An administrator is to approve it. It keeps its time meanwhile, and is cancelled if nobody
+        /// has done so when it starts.
+        case pending = 0
+        case approved = 1
+
+        static func read(_ native: CQrace.QraceBookingStatus) -> BookingStatus {
+            guard let value = BookingStatus(rawValue: Int(native.rawValue)) else {
+                fatalError("the library gave \(native.rawValue), which is no BookingStatus: it is of another version")
+            }
+            return value
+        }
+
+        var native: CQrace.QraceBookingStatus {
+            CQrace.QraceBookingStatus(rawValue: numericCast(rawValue))
+        }
+    }
+
     /// Which qubits a layer of an ansatz ties together, each pair with a `cx`.
     enum Entanglement: Int {
         /// Each qubit with the next, the last pair first. It gives the same as
@@ -147,6 +166,25 @@ extension QraceLayer {
                 fatalError("the library gave \(native), which is no Status: it is of another version")
             }
             return value
+        }
+    }
+
+    /// What runs in a booking.
+    enum TaskType: Int {
+        /// The jobs of those whom it is for, and those of others while they are idle.
+        case ordinary = 0
+        /// Calibrations by those whom it is for. Nothing of others runs in such a booking.
+        case calibration = 1
+
+        static func read(_ native: CQrace.QraceTaskType) -> TaskType {
+            guard let value = TaskType(rawValue: Int(native.rawValue)) else {
+                fatalError("the library gave \(native.rawValue), which is no TaskType: it is of another version")
+            }
+            return value
+        }
+
+        var native: CQrace.QraceTaskType {
+            CQrace.QraceTaskType(rawValue: numericCast(rawValue))
         }
     }
 

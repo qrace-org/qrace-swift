@@ -16,7 +16,7 @@ import CQrace
 
 extension QraceLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.9"
+    static let version = "2027.1.10"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -64,7 +64,7 @@ extension QraceLayer {
     }
 
     /// Moves a booking of the backend that has not started to other times, in seconds since 1970, in
-    /// UTC. One that cannot be moved there stays as it is.
+    /// UTC. One that cannot be moved there stays as it is. One for calibration has to be approved again.
     static func backendChangeBooking(backend: Backend?, bookingId: String?, startsAt: Double, endsAt: Double) throws {
         let arena = Arena()
         defer { arena.free() }
@@ -88,6 +88,29 @@ extension QraceLayer {
         let endsAtNative = endsAt
         var bookingIdNative: UnsafeMutablePointer<CChar>?
         try check(qrace_backend_create_booking(backendNative, startsAtNative, endsAtNative, &bookingIdNative))
+        return takeText(bookingIdNative)
+    }
+
+    /// Books the backend as `qrace_backend_create_booking` does, for a project or for calibration.
+    /// `options` may be null for the default ones. A cloud that is too old for others refuses, with the
+    /// status `QRACE_UNSUPPORTED`, and books nothing.
+    ///
+    /// On success `*booking_id` is the id of the booking, text to free with `qrace_free_string`; on
+    /// failure it is null.
+    static func backendCreateBookingWith(
+        backend: Backend?,
+        startsAt: Double,
+        endsAt: Double,
+        options: BookingOptions?
+    ) throws -> String? {
+        defer { withExtendedLifetime(backend) {} }
+        defer { withExtendedLifetime(options) {} }
+        let backendNative = backend?.pointer
+        let startsAtNative = startsAt
+        let endsAtNative = endsAt
+        let optionsNative = options?.pointer
+        var bookingIdNative: UnsafeMutablePointer<CChar>?
+        try check(qrace_backend_create_booking_with(backendNative, startsAtNative, endsAtNative, optionsNative, &bookingIdNative))
         return takeText(bookingIdNative)
     }
 
@@ -184,6 +207,46 @@ extension QraceLayer {
         return countNative
     }
 
+    /// Makes the options of a booking: for the jobs of the token's user.
+    ///
+    /// On success `*options` is a handle to free with `qrace_booking_options_free`; on failure it is null.
+    static func bookingOptionsNew() throws -> BookingOptions {
+        var optionsNative: OpaquePointer?
+        try check(qrace_booking_options_new(&optionsNative))
+        return BookingOptions(optionsNative)
+    }
+
+    /// Sets the project whose jobs go first, whoever of its members runs them, by its id.
+    static func bookingOptionsSetProjectId(options: BookingOptions?, projectId: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let projectIdNative = try arena.copyText(projectId)
+        try check(qrace_booking_options_set_project_id(optionsNative, projectIdNative))
+    }
+
+    /// Sets why, for the administrator who approves a booking for calibration.
+    static func bookingOptionsSetReason(options: BookingOptions?, reason: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let reasonNative = try arena.copyText(reason)
+        try check(qrace_booking_options_set_reason(optionsNative, reasonNative))
+    }
+
+    /// Sets whether tasks of a type run in the booking. Unless told otherwise, ordinary ones do, and
+    /// calibrations do not. For calibration, the user needs leave to book the backend for it, and an
+    /// administrator has to approve the booking.
+    static func bookingOptionsSetTaskType(options: BookingOptions?, taskType: TaskType, isIncluded: Bool) throws {
+        defer { withExtendedLifetime(options) {} }
+        let optionsNative = options?.pointer
+        let taskTypeNative = taskType.native
+        let isIncludedNative = isIncluded
+        try check(qrace_booking_options_set_task_type(optionsNative, taskTypeNative, isIncludedNative))
+    }
+
     /// Writes to `*booking` the booking at `index`, from 0.
     static func bookingsGetBooking(bookings: Bookings?, index: Int) throws -> Booking {
         defer { withExtendedLifetime(bookings) {} }
@@ -201,6 +264,27 @@ extension QraceLayer {
         var countNative = Int()
         try check(qrace_bookings_get_count(bookingsNative, &countNative))
         return countNative
+    }
+
+    /// Writes to `*details` whom the booking at `index` is for, and whether it stays.
+    static func bookingsGetDetails(bookings: Bookings?, index: Int) throws -> BookingDetails {
+        defer { withExtendedLifetime(bookings) {} }
+        let bookingsNative = bookings?.pointer
+        let indexNative = index
+        var detailsNative = CQrace.QraceBookingDetails()
+        try check(qrace_bookings_get_details(bookingsNative, indexNative, &detailsNative))
+        return BookingDetails.read(detailsNative)
+    }
+
+    /// Writes to `*is_included` whether tasks of a type run in the booking at `index`.
+    static func bookingsHasTaskType(bookings: Bookings?, index: Int, taskType: TaskType) throws -> Bool {
+        defer { withExtendedLifetime(bookings) {} }
+        let bookingsNative = bookings?.pointer
+        let indexNative = index
+        let taskTypeNative = taskType.native
+        var isIncludedNative = Bool()
+        try check(qrace_bookings_has_task_type(bookingsNative, indexNative, taskTypeNative, &isIncludedNative))
+        return isIncludedNative
     }
 
     /// Adds a copy of a circuit to the end of the list.
@@ -547,7 +631,7 @@ extension QraceLayer {
         return Statevector(statevectorNative)
     }
 
-    /// The version of the library that is loaded, as `2027.1.9`. It may be another than the one a
+    /// The version of the library that is loaded, as `2027.1.10`. It may be another than the one a
     /// program was compiled with.
     ///
     /// On success `*version` is text to free with `qrace_free_string`; on failure it is null.

@@ -33,10 +33,13 @@ extension QraceTunerLayer {
         }
     }
 
-    /// Whether a node of a tune is starting or has ended.
+    /// Whether a node of a tune is starting, waits for the caller's analysis of what it measured, or has ended.
     enum EventKind: Int {
         case started = 0
         case finished = 1
+        /// Only of a node whose analysis is its caller's: `qrace_tuner_tune_get_run` gives the data, and
+        /// `qrace_tuner_tune_set_fits` and `qrace_tuner_tune_set_failure` take what the caller finds.
+        case measured = 2
 
         static func read(_ native: CQraceTuner.QraceTunerEventKind) -> EventKind {
             guard let value = EventKind(rawValue: Int(native.rawValue)) else {

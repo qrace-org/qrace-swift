@@ -26,6 +26,8 @@ public final class Session: Sendable {
     public static let defaultTimeout = Duration.seconds(60)
 
     private let session: Closable<QraceTunerLayer.Session>
+    /// The caller's own.
+    private let nodes: [Node]
 
     /// Connects to each cluster, whose addresses are `clusters`, by their names in the hardware configuration.
     ///
@@ -39,6 +41,7 @@ public final class Session: Sendable {
     ///   - timeout: How long a cluster may take to answer, and to run a program beyond how long it plays.
     ///   - dependencies: The nodes that a node runs after, by its name, in place of its own.
     ///   - limits: How far the session may go. Nothing is held back without them.
+    ///   - nodes: The caller's own. Each runs after nodes of the library or nodes before it in the list.
     public init(
         qubits: [String],
         deviceConfig: DeviceConfig,
@@ -52,8 +55,10 @@ public final class Session: Sendable {
         output: String? = nil,
         timeout: Duration = defaultTimeout,
         dependencies: [String: [String]] = [:],
-        limits: Limits? = nil
+        limits: Limits? = nil,
+        nodes: [Node] = []
     ) async throws {
+        self.nodes = nodes
         let milliseconds = try getMilliseconds(timeout)
         guard (spiConfig == nil) == (spiPort == nil) else {
             throw TunerError(.invalidInput, "spiConfig needs the spiPort of its rack, and spiPort its spiConfig")
@@ -85,6 +90,9 @@ public final class Session: Sendable {
             if let limits {
                 try QraceTunerLayer.sessionConfigSetLimits(config: config, limits: limits.handle)
             }
+            for node in nodes {
+                try QraceTunerLayer.sessionConfigAddNode(config: config, node: node.handle)
+            }
             return Closable(try QraceTunerLayer.open(config: config), name: "session")
         }
     }
@@ -103,7 +111,7 @@ public final class Session: Sendable {
         let tune = try await runBlocking { [session] in
             Closable(try QraceTunerLayer.startTune(session: session.get(), target: target), name: "tune")
         }
-        return try await goThrough(tune, onProgress)
+        return try await goThrough(tune, nodes, onProgress)
     }
 
     /// Runs nodes in the order given, for every qubit or coupler, whatever they depend on. One that fails a node is
@@ -116,7 +124,7 @@ public final class Session: Sendable {
         let tune = try await runBlocking { [session] in
             Closable(try QraceTunerLayer.startNodes(session: session.get(), nodes: nodes), name: "tune")
         }
-        return try await goThrough(tune, onProgress)
+        return try await goThrough(tune, self.nodes, onProgress)
     }
 
     /// Runs one node for every qubit, or every coupler, calibrated or not.
@@ -160,11 +168,12 @@ public final class Session: Sendable {
 /// tune is ended first: the node in hand has run once this throws.
 private func goThrough(
     _ tune: Closable<QraceTunerLayer.Tune>,
+    _ nodes: [Node],
     _ onProgress: (@Sendable (TuneProgress) async throws -> Void)?
 ) async throws -> [NodeRun] {
     defer { tune.close() }
     do {
-        return try await runNodes(of: tune, onProgress)
+        return try await runNodes(of: tune, nodes, onProgress)
     } catch {
         try await runBlocking { try QraceTunerLayer.tuneEnd(tune: tune.get()) }
         throw error
@@ -173,10 +182,17 @@ private func goThrough(
 
 private func runNodes(
     of tune: Closable<QraceTunerLayer.Tune>,
+    _ nodes: [Node],
     _ onProgress: (@Sendable (TuneProgress) async throws -> Void)?
 ) async throws -> [NodeRun] {
     var runs: [NodeRun] = []
-    while let progress = try await runBlocking({ try advance(tune.get()) }) {
+    while let (kind, progress) = try await runBlocking({ try advance(tune.get()) }) {
+        if kind == .measured {
+            let node = nodes.first { $0.name == progress.node }
+            try await node?.giveFits(tune, progress.run!.dataset, progress.elements)
+            try Task.checkCancellation()
+            continue
+        }
         if let run = progress.run {
             runs.append(run)
         }
@@ -186,17 +202,18 @@ private func runNodes(
     return runs
 }
 
-/// Goes on until a node starts or ends, and gives that, or nothing if the tune is at its end.
-private func advance(_ tune: QraceTunerLayer.Tune) throws -> TuneProgress? {
+/// Goes on until a node starts, is measured or ends, and gives that, or nothing if the tune is at its end.
+private func advance(_ tune: QraceTunerLayer.Tune) throws -> (QraceTunerLayer.EventKind, TuneProgress)? {
     guard try QraceTunerLayer.tuneAdvance(tune: tune) else {
         return nil
     }
     let event = try QraceTunerLayer.tuneGetEvent(tune: tune)
-    return TuneProgress(
+    let progress = TuneProgress(
         node: event.node!,
         elements: event.elements.map { $0! },
-        run: event.kind == .finished ? try NodeRun(copying: QraceTunerLayer.tuneGetRun(tune: tune)) : nil
+        run: event.kind == .started ? nil : try NodeRun(copying: QraceTunerLayer.tuneGetRun(tune: tune))
     )
+    return (event.kind, progress)
 }
 
 private func getMilliseconds(_ timeout: Duration) throws -> UInt64 {

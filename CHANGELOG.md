@@ -3,6 +3,29 @@
 What changed in each version of the package. An entry starts with the component that it is about: `qrace-sdk` is the product
 `Qrace`, `qrace-control` is `QraceControl` and `qrace-tuner` is `QraceTuner`. Versions are [those of qrace](./README.md#versions).
 
+## [v2027.1.10] - 2027-01-02
+
+### Added
+
+- **qrace-sdk** in all ten languages: a backend is booked for a project or for calibration, and a booking tells its project, its
+  task types and whether it is approved. A cloud before 2027.2 is refused as too old, and nothing is booked.
+- **qrace-tuner** in all ten languages: the calibration seed has each qubit's anharmonicity, and the errors of its readout, its
+  gates and its CZs, once the nodes that find them have run. They were measured and left out. The bias of a CZ has its unit, `A`.
+- **qrace-tuner** in all ten languages: a program adds calibration nodes of its own, each given as two texts, and may analyse
+  itself what they measure. Only Rust could add one, as functions.
+
+### Changed
+
+- **qrace-sdk**: a `Booking` has more fields. Code that makes one in Rust or Java no longer compiles, nor does Go code that
+  compares two with `==`.
+
+### Fixed
+
+- **qrace-control**: on a device that gives `rxy.samples`, a rotation by a large angle, such as `rx(9) q;`, is played without its
+  whole turns where its pulse would be beyond full scale. Before, it was refused.
+- **qrace-tuner** in all ten languages: a node that changes the pulse of a qubit's gates, its readout or a CZ removes the fidelity that
+  was measured with the old one. Before, it stayed beside the new pulse.
+
 ## [v2027.1.9] - 2027-01-02
 
 ### Added
@@ -131,6 +154,7 @@ application [qrace-cloud](https://github.com/qrace-org/qrace-cloud).
 - [Packages of every language](https://github.com/qrace-org/qrace/blob/v2027.1.0/docs/src/installing.md), for Linux with glibc 2.34 or later on x86_64 and arm64, and for
   macOS on Apple silicon (R: Linux only).
 
+[v2027.1.10]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.10
 [v2027.1.9]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.9
 [v2027.1.8]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.8
 [v2027.1.7]: https://github.com/qrace-org/qrace-swift/releases/tag/v2027.1.7

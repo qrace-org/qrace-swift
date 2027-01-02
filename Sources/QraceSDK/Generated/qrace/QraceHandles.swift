@@ -41,6 +41,19 @@ extension QraceLayer {
         }
     }
 
+    /// Whom a booking is for, and what runs in it.
+    final class BookingOptions {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_booking_options_free(pointer)
+        }
+    }
+
     /// The bookings a quantum computer had when it was asked.
     final class Bookings {
         let pointer: OpaquePointer?

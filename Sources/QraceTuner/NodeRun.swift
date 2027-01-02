@@ -15,6 +15,11 @@ public struct Fit: Equatable, Sendable {
     public let value: Double
     /// Its standard error, or `nil` if the fit gives none.
     public let error: Double?
+
+    public init(value: Double, error: Double? = nil) {
+        self.value = value
+        self.error = error
+    }
 }
 
 /// What a node found of one element, by name.

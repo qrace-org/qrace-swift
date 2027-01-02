@@ -38,7 +38,7 @@ extension QraceLayer {
         }
     }
 
-    /// A time in which a quantum computer runs the jobs of one user.
+    /// A time in which a quantum computer runs the jobs of one user or one project.
     struct Booking: Equatable {
         /// Zero-terminated text the bookings own, valid until they are freed, as is the one below.
         var id: String? = nil
@@ -54,6 +54,21 @@ extension QraceLayer {
             value.userId = readText(native.user_id)
             value.startsAt = native.starts_at
             value.endsAt = native.ends_at
+            return value
+        }
+    }
+
+    /// Whom a booking is for, and whether it stays.
+    struct BookingDetails: Equatable {
+        /// The project that it is for, or empty text: only its members and administrators are told.
+        /// Zero-terminated text the bookings own, valid until they are freed.
+        var projectId: String? = nil
+        var status: BookingStatus = .pending
+
+        static func read(_ native: CQrace.QraceBookingDetails) -> BookingDetails {
+            var value = BookingDetails()
+            value.projectId = readText(native.project_id)
+            value.status = BookingStatus.read(native.status)
             return value
         }
     }

@@ -31,7 +31,7 @@ extension QraceTunerLayer {
         }
     }
 
-    /// A node of a tune starting, for its elements, or ending. Its pointers are valid until the tune's next event is
+    /// A node of a tune starting, for its elements, measured, or ending. Its pointers are valid until the tune's next event is
     /// asked for.
     struct Event: Equatable {
         var kind: EventKind = .started

@@ -1,0 +1,24 @@
+name = "my_rabi"
+element = "qubit"
+program = "my_rabi.qasm"
+after = ["qubit_01_spectroscopy"]
+needs = ["clock_freqs:f01", "rxy:duration"]
+repetitions = 1024
+
+[settings]
+amplitude_max = 0.9
+amplitude_points = 61
+
+[sweeps.mw_amplitudes]
+from = 0.002
+to = "amplitude_max"
+points = "amplitude_points"
+
+[analysis]
+fit = "cosine"
+fixed = { phase = 3.141592653589793 }
+max_error = { frequency = 0.05 }
+min_signal_to_noise = 3
+
+[store]
+half_period = "rxy:amp180"

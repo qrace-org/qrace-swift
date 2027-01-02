@@ -16,7 +16,7 @@ import CQraceTuner
 
 extension QraceTunerLayer {
     /// The version of the library this was generated from.
-    static let version = "2027.1.9"
+    static let version = "2027.1.10"
 
     static func check(_ status: Int32) throws {
         if status == 0 {
@@ -266,6 +266,28 @@ extension QraceTunerLayer {
         return takeText(jsonNative)
     }
 
+    /// Writes to `*name` what a node is called. It is valid until the node is freed.
+    static func nodeGetName(node: Node?) throws -> String? {
+        defer { withExtendedLifetime(node) {} }
+        let nodeNative = node?.pointer
+        var nameNative: UnsafePointer<CChar>?
+        try check(qrace_tuner_node_get_name(nodeNative, &nameNative))
+        return readText(nameNative)
+    }
+
+    /// Reads a node of the caller's from its `text`, TOML, and its `program`, OpenQASM 3, both the texts themselves and not
+    /// files, and checks it. Free it with `qrace_tuner_node_free`. One that is wrong is `QRACE_TUNER_INVALID_INPUT`, with
+    /// the line of its text in the message.
+    static func nodeRead(text: String?, program: String?) throws -> Node {
+        let arena = Arena()
+        defer { arena.free() }
+        let textNative = try arena.copyText(text)
+        let programNative = try arena.copyText(program)
+        var nodeNative: OpaquePointer?
+        try check(qrace_tuner_node_read(textNative, programNative, &nodeNative))
+        return Node(nodeNative)
+    }
+
     /// Opens a session, connecting to each cluster, and to the SPI rack with couplers. The configuration is copied.
     /// The session is the caller's, to close with `qrace_tuner_close`.
     static func open(config: SessionConfig?) throws -> Session {
@@ -360,6 +382,17 @@ extension QraceTunerLayer {
         let nodesNative = arena.copyArray(try nodes.map { try arena.copyText($0) })
         let nodeCountNative = try getLength("node_count", [nodes.count])
         try check(qrace_tuner_session_config_add_dependency(configNative, nodeNative, nodesNative, nodeCountNative))
+    }
+
+    /// Adds a node of the caller's to those the session may run. It runs after the nodes its `after` names, which are the
+    /// library's or were added before it. A name that is taken, and an `after` that names no node, are
+    /// `QRACE_TUNER_INVALID_INPUT`.
+    static func sessionConfigAddNode(config: SessionConfig?, node: Node?) throws {
+        defer { withExtendedLifetime(config) {} }
+        defer { withExtendedLifetime(node) {} }
+        let configNative = config?.pointer
+        let nodeNative = node?.pointer
+        try check(qrace_tuner_session_config_add_node(configNative, nodeNative))
     }
 
     /// Makes the configuration of a session for these qubits, numbered from 0 in this order in the device file.
@@ -515,7 +548,8 @@ extension QraceTunerLayer {
         qrace_tuner_stop(sessionNative)
     }
 
-    /// Goes on to the next event of a tune, and waits for it: until a node starts, or until it has run. `*has_event` is
+    /// Goes on to the next event of a tune, and waits for it: until a node starts, is measured or has
+    /// run. `*has_event` is
     /// false once every node has run. What ends a tune early, such as `qrace_tuner_stop` or a lost connection, is the
     /// status of the call that would have given the event after it.
     static func tuneAdvance(tune: Tune?) throws -> Bool {
@@ -544,14 +578,49 @@ extension QraceTunerLayer {
         return Event.read(eventNative)
     }
 
-    /// What the node found and measured whose end a tune is at. At the start of one it is `QRACE_TUNER_INVALID_INPUT`. The
-    /// run is the caller's, to free with `qrace_tuner_run_free`, and may outlive the tune.
+    /// What the node found and measured whose end a tune is at; of one that waits for the caller's analysis, a run of no
+    /// elements with what it measured. At the start of a node it is `QRACE_TUNER_INVALID_INPUT`. The run is the caller's, to free with `qrace_tuner_run_free`, and may outlive the tune.
     static func tuneGetRun(tune: Tune?) throws -> Run {
         defer { withExtendedLifetime(tune) {} }
         let tuneNative = tune?.pointer
         var runNative: OpaquePointer?
         try check(qrace_tuner_tune_get_run(tuneNative, &runNative))
         return Run(runNative)
+    }
+
+    /// Says that the caller finds nothing of `element` in the data of the node measured that a tune is at, and why: the
+    /// node is not calibrated for it. At another event it is `QRACE_TUNER_INVALID_INPUT`.
+    static func tuneSetFailure(tune: Tune?, element: String?, reason: String?) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(tune) {} }
+        let tuneNative = tune?.pointer
+        let elementNative = try arena.copyText(element)
+        let reasonNative = try arena.copyText(reason)
+        try check(qrace_tuner_tune_set_failure(tuneNative, elementNative, reasonNative))
+    }
+
+    /// Gives what the caller finds of `element` in the data of the node measured that a tune is at: the node is calibrated
+    /// for it, and the values its `store` names are kept. `errors` are the values' standard errors, each NaN where a value
+    /// has none. At another event it is `QRACE_TUNER_INVALID_INPUT`. An element given neither fits nor a failure by the next
+    /// `qrace_tuner_tune_advance` is not calibrated.
+    static func tuneSetFits(
+        tune: Tune?,
+        element: String?,
+        names: [String?],
+        values: [Double],
+        errors: [Double]
+    ) throws {
+        let arena = Arena()
+        defer { arena.free() }
+        defer { withExtendedLifetime(tune) {} }
+        let tuneNative = tune?.pointer
+        let elementNative = try arena.copyText(element)
+        let namesNative = arena.copyArray(try names.map { try arena.copyText($0) })
+        let valuesNative = arena.copyArray(values)
+        let errorsNative = arena.copyArray(errors)
+        let valueCountNative = try getLength("value_count", [names.count, values.count, errors.count])
+        try check(qrace_tuner_tune_set_fits(tuneNative, elementNative, namesNative, valuesNative, errorsNative, valueCountNative))
     }
 
 }

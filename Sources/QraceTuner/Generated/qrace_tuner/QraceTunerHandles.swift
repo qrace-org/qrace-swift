@@ -93,6 +93,19 @@ extension QraceTunerLayer {
         }
     }
 
+    /// A node of the caller's, checked.
+    final class Node {
+        let pointer: OpaquePointer?
+
+        init(_ pointer: OpaquePointer?) {
+            self.pointer = pointer
+        }
+
+        deinit {
+            qrace_tuner_node_free(pointer)
+        }
+    }
+
     /// tergite-tuner's `node_config.toml`, checked.
     final class NodeConfig {
         let pointer: OpaquePointer?

@@ -64,6 +64,7 @@ The other arguments may each be left out:
 | `timeout` | How long a cluster may take to answer, and to run a program beyond how long it plays: a `Duration`, of 60 seconds if left out. |
 | `dependencies` | The nodes that each node named here runs after, in place of its own. |
 | `limits` | [How far the session may go](https://qrace-org.github.io/qrace/latest/tuner/reference/session.html#limits). |
+| `nodes` | [Nodes of your own](#nodes-of-your-own), each of which runs after nodes of the tuner or nodes before it in the list. |
 
 ## Tune
 
@@ -88,6 +89,27 @@ each it did not. A `Fit` is a `value` and its standard `error`, or `nil` if the 
 and `variables` by name. The values of a `Variable` are in `real` and, for I and Q, their Q in `imaginary`, the last axis
 varying fastest; `shape` is the length of each axis. Its `attributes`, and those of an axis and of the dataset, are the
 text of a JSON object.
+
+## Nodes of your own
+
+`Node(text:program:analyse:)` takes [the text and the program of a node](https://qrace-org.github.io/qrace/latest/tuner/reference/own-nodes.html), not the names of files. `analyse` is for
+a node whose text says `caller = true`, and is left out for another. It finds the fits, by name, of a qubit or coupler in what the
+node measured, and what it throws is why that is not calibrated. Run from
+`two_transmons`, this reads one that finds how far I swings:
+
+```swift
+import QraceTuner
+
+let folder = "../nodes"
+let node = try Node(
+    text: String(contentsOfFile: "\(folder)/my_swing.toml", encoding: .utf8),
+    program: String(contentsOfFile: "\(folder)/my_rabi.qasm", encoding: .utf8)
+) { dataset, qubit in
+    let values = dataset.variables["y\(qubit)"]!.real
+    return ["swing": Fit(value: values.max()! - values.min()!)]
+}
+print(node.name)
+```
 
 ## Without an instrument
 

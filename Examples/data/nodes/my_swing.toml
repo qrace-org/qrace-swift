@@ -1,0 +1,14 @@
+name = "my_swing"
+element = "qubit"
+program = "my_rabi.qasm"
+after = ["qubit_01_spectroscopy"]
+needs = ["clock_freqs:f01", "rxy:duration"]
+
+[sweeps.mw_amplitudes]
+values = [0, 0.1, 0.2, 0.3]
+
+[analysis]
+caller = true
+
+[store]
+swing = "all_xy_error"

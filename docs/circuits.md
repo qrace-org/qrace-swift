@@ -290,6 +290,7 @@ print(try await job.result().getCounts())
 | `backend.bookingRules()` | A `BookingRules`: [what a booking may be](https://qrace-org.github.io/qrace/latest/sdk/reference/provider.html#bookings) |
 | `backend.bookings()`, `backend.myBookings()` | The bookings that have not ended, or your own, each a `Booking` |
 | `backend.createBooking(startsAt:endsAt:)`, `backend.changeBooking(bookingId, startsAt:endsAt:)`, `backend.cancelBooking(bookingId)` | Books the backend and gives the booking's id, moves the booking, or cancels it. The times are `Date`s |
+| `backend.createBooking(startsAt:endsAt:options:)` | Books it [for a project or for calibration](https://qrace-org.github.io/qrace/latest/sdk/reference/provider.html#bookings). `BookingOptions` has the `projectId`, the `taskTypes`, `.ordinary` or `.calibration`, and the `reason` |
 | `job.jobId`, `job.status()` | Its id, and how far it is: a `JobStatus`, of which `status.isFinal` says whether the job has ended |
 | `job.wait(timeout:)` | The `JobStatus` once it has ended, or the `Duration` is over |
 | `job.result()` | Waits for its end, and gives a `JobResult` |
